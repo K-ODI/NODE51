@@ -204,13 +204,6 @@ export function Packages() {
                 <h3 className="text-2xl font-display font-black text-foreground">{pkg.tier}</h3>
                 <p className="text-sm text-muted-foreground mt-2">{pkg.tagline}</p>
 
-                <div className="flex items-baseline mt-6 whitespace-nowrap">
-                  <span className="text-3xl lg:text-4xl font-display font-black tracking-tight text-primary">
-                    {pkg.price}
-                  </span>
-                  <span className="font-mono text-base text-muted-foreground ml-1.5">€</span>
-                </div>
-
                 <ul className="mt-8 space-y-3 flex-1">
                   {pkg.benefits.map((benefit) => (
                     <li key={benefit} className="flex items-start text-sm text-foreground/90">
