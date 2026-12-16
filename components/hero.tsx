@@ -57,10 +57,10 @@ export function Hero() {
                   DATES
                 </div>
                 <div className="text-2xl md:text-4xl lg:text-6xl font-black text-foreground leading-none tracking-tight">
-                  23
+                  06
                 </div>
                 <div className="font-mono text-[10px] md:text-base lg:text-xl text-primary mt-1 md:mt-3 tracking-[0.1em] md:tracking-[0.2em]">
-                  FÉV 2027
+                  AVR 2027
                 </div>
               </div>
               <div className="border-t border-primary/40 p-3 md:p-6 lg:p-10 text-center">

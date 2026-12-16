@@ -47,7 +47,7 @@ export const SLIDES: Slide[] = [
     title: ["Écrivons", "l'histoire", "ensemble"],
     accentLine: 1,
     body: "NODE 51 n'est pas qu'un événement : c'est le catalyseur d'une transformation historique.",
-    stat: { value: "23.02.27", label: "Dakar, Sénégal" },
+    stat: { value: "06.04.27", label: "Dakar, Sénégal" },
     bg: "#0c3042",
     focus: "40% 30%",
   },

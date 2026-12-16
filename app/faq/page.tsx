@@ -23,7 +23,7 @@ export default function FAQPage() {
         },
         {
           q: "Quand et où se déroule l'événement ?",
-          a: "NODE 51 se tiendra le 23 février 2027 au CICAD (Centre International de Conférences Abdou Diouf) à Diamniadio, Dakar, Sénégal.",
+          a: "NODE 51 se tiendra le 6 avril 2027 au CICAD (Centre International de Conférences Abdou Diouf) à Diamniadio, Dakar, Sénégal.",
         },
       ],
     },

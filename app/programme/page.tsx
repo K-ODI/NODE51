@@ -7,7 +7,7 @@ import Link from "next/link"
 export const dynamic = "force-dynamic"
 export const metadata = { title: "Programme | NODE 51" }
 
-const DAYS = [{ date: "2027-02-23", label: "Mardi 23 février 2027" }]
+const DAYS = [{ date: "2027-04-06", label: "Mardi 6 avril 2027" }]
 
 interface Session {
   id: string
@@ -43,7 +43,7 @@ export default async function ProgrammePage() {
       <Navigation />
       <PageHeader
         title="PROGRAMME"
-        subtitle="Une journée de keynotes, panels, pitchs et masterclasses. 23 février 2027, CICAD, Dakar."
+        subtitle="Une journée de keynotes, panels, pitchs et masterclasses. 6 avril 2027, CICAD, Dakar."
         breadcrumb="PROGRAMME"
       />
 

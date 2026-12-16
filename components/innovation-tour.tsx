@@ -58,7 +58,7 @@ const calendar = [
   },
   { date: "Jan. 2027", place: "Suisse", venue: null, format: "En ligne", themes: "Blockchain & DeFi · IA & Finance · Smart contracts" },
   {
-    date: "23 Fév. 2027",
+    date: "06 Avr. 2027",
     place: "Dakar, Sénégal",
     venue: "Grande Finale",
     format: "Finale",

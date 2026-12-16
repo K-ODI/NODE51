@@ -139,7 +139,7 @@ export function Footer() {
 
               <div className="mt-8 p-4 bg-white/5 border-l-2 border-primary">
                 <span className="font-mono text-[10px] tracking-widest text-muted-foreground">DATES</span>
-                <p className="text-foreground font-black">23 FÉV 2027</p>
+                <p className="text-foreground font-black">06 AVR 2027</p>
               </div>
             </div>
           </div>
