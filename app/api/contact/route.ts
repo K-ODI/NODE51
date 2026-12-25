@@ -86,16 +86,8 @@ export async function POST(req: Request) {
     }
   }
 
-  // Confirmation : une par jour au plus pour une même demande, pour ne pas inonder l'adresse d'un tiers.
-  if (data.interest.startsWith("Préinscription · ")) {
-    const { count } = await supabase
-      .from("contact_submissions")
-      .select("id", { count: "exact", head: true })
-      .eq("email", data.email)
-      .like("interest", "Préinscription · %")
-      .gte("created_at", new Date(Date.now() - 86_400_000).toISOString())
-    if (count === 1) await sendConfirmation(data.email, { kind: data.interest.includes(" · Pass ") ? "pass" : "request" }, data.lang)
-  }
+  if (data.interest.startsWith("Préinscription · "))
+    await sendConfirmation(supabase, data.email, { kind: data.interest.includes(" · Pass ") ? "pass" : "request" }, data.lang)
 
   return NextResponse.json({ ok: true })
 }

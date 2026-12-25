@@ -91,18 +91,9 @@ export async function POST(req: Request) {
     }
   }
 
-  // Confirmation : une par jour au plus pour une même demande, pour ne pas inonder l'adresse d'un tiers.
   const id = getStages(tr("fr")).find((s) => stageLabel(s) === data.hackathon)?.id
-  const stage = getStages(tr(data.lang)).find((s) => s.id === id)
-  if (stage) {
-    const { count } = await supabase
-      .from("hackathon_registrations")
-      .select("id", { count: "exact", head: true })
-      .eq("email", data.email)
-      .eq("hackathon", data.hackathon)
-      .gte("created_at", new Date(Date.now() - 86_400_000).toISOString())
-    if (count === 1) await sendConfirmation(data.email, { kind: "hackathon", stage }, data.lang)
-  }
+  const stage = getStages(tr(data.lang)).find((s) => s.id === id && (s.status === "open" || s.status === "tbc"))
+  if (stage) await sendConfirmation(supabase, data.email, { kind: "hackathon", stage }, data.lang)
 
   return NextResponse.json({ ok: true })
 }

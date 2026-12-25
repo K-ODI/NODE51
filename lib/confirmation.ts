@@ -1,5 +1,7 @@
+import type { SupabaseClient } from "@supabase/supabase-js"
 import { Resend } from "resend"
-import type { Stage } from "@/lib/hackathons"
+import { mayConfirm, type Recent } from "@/lib/confirmation-limit"
+import { getStages, stageLabel, type Stage } from "@/lib/hackathons"
 import { localePath, tr, type Lang } from "@/lib/i18n"
 
 const SITE = "https://www.node51.io"
@@ -76,12 +78,38 @@ export function confirmationEmail(c: Confirmation, lang: Lang) {
   }
 }
 
+/** Demandes des dernières 24 h donnant droit à une confirmation. En cas d'erreur, rien n'est envoyé. */
+async function recentRequests(db: SupabaseClient): Promise<Recent[]> {
+  const since = new Date(Date.now() - 86_400_000).toISOString()
+  const last = <C extends string>(table: string, columns: C) =>
+    db.from(table).select(columns).gte("created_at", since).order("created_at", { ascending: false }).limit(1000)
+  const [contacts, hackathons] = await Promise.all([
+    last("contact_submissions", "email,interest,created_at"),
+    last("hackathon_registrations", "email,hackathon,created_at"),
+  ])
+  const error = contacts.error ?? hackathons.error
+  if (error) throw error
+  const stages = getStages(tr("fr"))
+  return [
+    ...(contacts.data as unknown as { email: string; interest: string | null; created_at: string }[])
+      .filter((r) => r.interest?.startsWith("Préinscription · "))
+      .map((r) => ({ email: r.email, about: "Préinscription", at: r.created_at })),
+    ...(hackathons.data as unknown as { email: string; hackathon: string; created_at: string }[]).map((r) => ({
+      email: r.email,
+      about: stages.find((s) => stageLabel(s) === r.hackathon)?.id ?? r.hackathon,
+      at: r.created_at,
+    })),
+  ]
+}
+
 /** Au mieux : la demande est déjà enregistrée, un échec d'email est journalisé sans bloquer. */
-export async function sendConfirmation(to: string, c: Confirmation, lang: Lang) {
+export async function sendConfirmation(db: SupabaseClient, to: string, c: Confirmation, lang: Lang) {
   const key = process.env.RESEND_API_KEY
   const from = process.env.RESEND_FROM_EMAIL
   if (!key || !from) return
   try {
+    const about = c.kind === "hackathon" ? c.stage.id : "Préinscription"
+    if (!mayConfirm(await recentRequests(db), to, about)) return
     const { error } = await new Resend(key).emails.send({ from, to, replyTo: CONTACT, ...confirmationEmail(c, lang) })
     if (error) console.error("[confirmation] Resend error:", error.message)
   } catch (e) {
