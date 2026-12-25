@@ -66,7 +66,7 @@ export default function FAQPage() {
       questions: [
         {
           q: "Comment devenir partenaire de NODE 51 ?",
-          a: "Consultez notre page Partenaires pour découvrir les différentes formules (Platinum, Gold, Silver, Bronze, Startup). Contactez notre équipe partenariats à partenariats@node51.io pour une proposition personnalisée.",
+          a: "Envoyez-nous votre demande via le formulaire de la section Partenariats de la page d'accueil, ou écrivez à partenariats@node51.io pour une proposition personnalisée.",
         },
         {
           q: "Proposez-vous des partenariats médias ?",
@@ -74,7 +74,7 @@ export default function FAQPage() {
         },
         {
           q: "Quels sont les avantages des partenaires ?",
-          a: "Selon votre formule, vous bénéficiez de visibilité sur scène, stands premium, invitations VIP, accès aux données participants, et bien plus. Chaque package est conçu pour maximiser votre impact et votre retour sur investissement.",
+          a: "Selon le partenariat défini ensemble, vous bénéficiez de visibilité sur scène, stands premium, invitations VIP, accès aux données participants, et bien plus. Chaque partenariat est conçu pour maximiser votre impact et votre retour sur investissement.",
         },
       ],
     },

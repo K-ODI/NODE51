@@ -47,8 +47,7 @@ export default function ConfidentialitePage() {
                 d'intérêt, message.
               </li>
               <li>
-                <strong className="text-foreground">Devenir partenaire</strong> : nom, email, entreprise, message, offre
-                sélectionnée.
+                <strong className="text-foreground">Devenir partenaire</strong> : nom, email, entreprise, message.
               </li>
               <li>
                 <strong className="text-foreground">Newsletter</strong> : adresse email.

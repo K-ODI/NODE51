@@ -23,7 +23,7 @@ const faqs = [
   {
     question: "Comment devenir partenaire ?",
     answer:
-      "Plusieurs formules de partenariat sont disponibles : Platinum, Gold, Silver, Bronze et Startup. Contactez-nous via le formulaire de contact ou à partenariats@node51.io pour discuter de la formule adaptée à vos objectifs.",
+      "Envoyez-nous votre demande via le formulaire de la section Partenariats ou à partenariats@node51.io. Notre équipe vous proposera un partenariat adapté à vos objectifs.",
   },
 ]
 

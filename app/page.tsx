@@ -5,7 +5,7 @@ import { Zones } from "@/components/zones"
 import { Formats } from "@/components/formats"
 import { Audience } from "@/components/audience"
 import { InnovationTour } from "@/components/innovation-tour"
-import { Packages } from "@/components/packages"
+import { Partners } from "@/components/partners"
 import { FAQ } from "@/components/faq"
 import { Contact } from "@/components/contact"
 import { Footer } from "@/components/footer"
@@ -22,7 +22,7 @@ export default function HomePage() {
       <Formats />
       <Audience />
       <InnovationTour />
-      <Packages />
+      <Partners />
       <FAQ />
       <Contact />
       <Footer />

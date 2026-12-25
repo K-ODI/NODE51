@@ -3,6 +3,7 @@
 import { useState } from "react"
 import { motion, AnimatePresence } from "framer-motion"
 import { Reveal } from "@/components/ui/reveal"
+import { InteractiveImageAccordion } from "@/components/ui/interactive-image-accordion"
 
 const zones = [
   {
@@ -108,39 +109,17 @@ export function Zones() {
 
         {/* Zone selector */}
         <div className="grid lg:grid-cols-12 gap-6">
-          {/* Left: Zone list */}
-          <div className="lg:col-span-4 space-y-1">
-            {zones.map((zone) => {
-              const isActive = activeZone.id === zone.id
-              return (
-                <button
-                  key={zone.id}
-                  onClick={() => setActiveZone(zone)}
-                  style={{ borderColor: isActive ? zone.accent : undefined }}
-                  className={`w-full text-left p-4 border-l-2 transition-all ${
-                    isActive ? "bg-secondary" : "border-transparent hover:border-muted-foreground hover:bg-secondary/50"
-                  }`}
-                >
-                  <div className="flex items-center gap-4">
-                    <span
-                      className="text-lg font-display font-black text-transparent transition-opacity"
-                      style={{ WebkitTextStroke: `1px ${zone.accent}`, opacity: isActive ? 1 : 0.5 }}
-                    >
-                      {zone.number}
-                    </span>
-                    <div>
-                      <span className="font-black text-foreground">{zone.title}</span>
-                      <span className="block text-xs text-muted-foreground">{zone.subtitle}</span>
-                    </div>
-                  </div>
-                </button>
-              )
-            })}
-          </div>
+          {/* Left: Zone images */}
+          <InteractiveImageAccordion
+            className="lg:col-span-7"
+            items={zones.map((zone) => ({ id: zone.id, title: zone.title, imageUrl: `/zones/${zone.id}.jpg` }))}
+            activeId={activeZone.id}
+            onSelect={(id) => setActiveZone(zones.find((zone) => zone.id === id) ?? zones[0])}
+          />
 
           {/* Right: Active zone detail (animated on change) */}
-          <div className="lg:col-span-8">
-            <div className="relative border border-border bg-background overflow-hidden min-h-[420px] lg:min-h-[380px]">
+          <div className="lg:col-span-5">
+            <div className="relative border border-border bg-background overflow-hidden min-h-[420px] lg:min-h-[540px]">
               <AnimatePresence mode="wait">
                 <motion.div
                   key={activeZone.id}
@@ -177,7 +156,7 @@ export function Zones() {
                       {activeZone.description}
                     </p>
 
-                    <div className="mt-6 grid sm:grid-cols-2 gap-3">
+                    <div className="mt-6 grid sm:grid-cols-2 lg:grid-cols-1 gap-3">
                       {activeZone.topics.map((topic, i) => (
                         <motion.div
                           key={topic}

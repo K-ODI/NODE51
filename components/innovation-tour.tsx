@@ -25,6 +25,9 @@ const tracks = [
   },
 ]
 
+// Une photo par étape, dans l'ordre du calendrier : public/hackathons/<nom>.jpg
+const PHOTOS = ["dakar", "kaolack", "maroc", "benin", "cote-divoire", "belgique", "suisse", "finale"]
+
 const calendar = [
   {
     date: "26 Oct. 2026",
@@ -161,7 +164,7 @@ export function InnovationTour() {
                 <div className="relative h-44 lg:h-48 overflow-hidden">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    src={`/node51-hackathon-${(i % 3) + 1}.jpg`}
+                    src={`/hackathons/${PHOTOS[i]}.jpg`}
                     alt={`Hackathon NODE51 — ${row.place}`}
                     loading="lazy"
                     className="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
