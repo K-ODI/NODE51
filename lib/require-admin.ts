@@ -12,7 +12,7 @@ export async function adminDb() {
   if (!session) redirect("/admin/login")
   const db = getSupabaseAdmin()
   // Compte de secours défini dans les variables d'environnement (voir admin/login/actions.ts)
-  if (!db || (process.env.ADMIN_PASSWORD && session.user === (process.env.ADMIN_USER || "admin"))) return db
+  if (!db || (session.src === "env" && process.env.ADMIN_PASSWORD)) return db
 
   const { data } = await db.from("admin_users").select("created_at").eq("username", session.user).maybeSingle()
   if (!data || Math.floor(Date.parse(data.created_at) / 1000) > session.since) redirect("/admin/login")

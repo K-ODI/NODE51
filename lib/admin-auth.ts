@@ -57,20 +57,23 @@ const constEq = (a: string, b: string) => {
   return diff === 0
 }
 
-export async function signSession(username: string): Promise<string> {
-  const payload = b64url(enc.encode(JSON.stringify({ u: username, exp: Math.floor(Date.now() / 1000) + SESSION_TTL })))
+/** env : compte de secours des variables d'environnement · db : table admin_users */
+export type AuthSource = "env" | "db"
+
+export async function signSession(username: string, src: AuthSource): Promise<string> {
+  const payload = b64url(enc.encode(JSON.stringify({ u: username, src, exp: Math.floor(Date.now() / 1000) + SESSION_TTL })))
   return `${payload}.${b64url(await hmac(payload))}`
 }
 
-/** Session valide : utilisateur et heure de connexion (en secondes). Sinon null. */
-export async function verifySession(token: string | undefined): Promise<{ user: string; since: number } | null> {
+/** Session valide : utilisateur, origine et heure de connexion (en secondes). Sinon null. */
+export async function verifySession(token: string | undefined): Promise<{ user: string; src: AuthSource; since: number } | null> {
   if (!token || !sessionSecret()) return null
   const [payload, sig] = token.split(".")
   if (!payload || !sig || !constEq(sig, b64url(await hmac(payload)))) return null
   try {
-    const { u, exp } = JSON.parse(new TextDecoder().decode(b64urlDec(payload)))
+    const { u, src, exp } = JSON.parse(new TextDecoder().decode(b64urlDec(payload)))
     if (typeof u !== "string" || typeof exp !== "number" || exp <= Math.floor(Date.now() / 1000)) return null
-    return { user: u, since: exp - SESSION_TTL }
+    return { user: u, src: src === "env" ? "env" : "db", since: exp - SESSION_TTL }
   } catch {
     return null
   }
