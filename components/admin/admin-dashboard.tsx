@@ -17,6 +17,7 @@ import {
   Users,
   LogOut,
   Code2,
+  Download,
   Ticket,
   type LucideIcon,
 } from "lucide-react"
@@ -36,7 +37,9 @@ import {
   updateSession,
   toggleSessionPublished,
   deleteSession,
+  deleteSubmission,
 } from "@/app/(fr)/admin/actions"
+import { toCsv } from "@/lib/csv"
 
 const CATEGORIES = ["IA & DATA", "BLOCKCHAIN", "GREENTECH", "WOMEN IN TECH", "QUANTUM & IoT"]
 
@@ -68,35 +71,74 @@ function Card({ children, className = "" }: { children: React.ReactNode; classNa
   return <div className={`bg-card border border-border rounded-2xl ${className}`}>{children}</div>
 }
 
-function DataTable({ columns, rows }: { columns: string[]; rows: (string | null)[][] }) {
+const confirmDelete = (e: React.FormEvent) => {
+  if (!window.confirm("Supprimer définitivement cet élément ? Cette action est irréversible.")) e.preventDefault()
+}
+
+/** Demandes reçues : tableau, export CSV et suppression. `columns` = [titre, champ]. */
+function DataTable({ name, columns, rows }: { name: string; columns: [string, string][]; rows: Record<string, string | null>[] }) {
   if (rows.length === 0) return <p className="text-sm text-muted-foreground px-1 py-8">Aucune entrée.</p>
+
+  const value = (row: Record<string, string | null>, field: string) =>
+    field === "created_at" ? fmt(row.created_at) : row[field]
+
+  const exportCsv = () => {
+    const csv = toCsv([columns.map(([title]) => title), ...rows.map((r) => columns.map(([, field]) => value(r, field)))])
+    const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }))
+    const a = document.createElement("a")
+    a.href = url
+    a.download = `node51-${name}-${new Date().toISOString().slice(0, 10)}.csv`
+    a.click()
+    URL.revokeObjectURL(url)
+  }
+
   return (
-    <Card className="overflow-hidden">
-      <div className="overflow-x-auto">
-        <table className="w-full text-sm">
-          <thead>
-            <tr className="bg-secondary/40 border-b border-border">
-              {columns.map((c) => (
-                <th key={c} className={TH}>
-                  {c}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((row, i) => (
-              <tr key={i} className="border-b border-border/60 last:border-0 hover:bg-secondary/20 transition-colors">
-                {row.map((cell, j) => (
-                  <td key={j} className={TD}>
-                    {cell || <span className="text-muted-foreground">—</span>}
-                  </td>
+    <>
+      <button type="button" onClick={exportCsv} className={`${BTN_ADD} mb-4`}>
+        <Download className="w-3.5 h-3.5" /> EXPORTER ({rows.length})
+      </button>
+      <Card className="overflow-hidden">
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="bg-secondary/40 border-b border-border">
+                {columns.map(([title]) => (
+                  <th key={title} className={TH}>
+                    {title}
+                  </th>
                 ))}
+                <th className={TH}>
+                  <span className="sr-only">Actions</span>
+                </th>
               </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </Card>
+            </thead>
+            <tbody>
+              {rows.map((row) => (
+                <tr key={row.id} className="border-b border-border/60 last:border-0 hover:bg-secondary/20 transition-colors">
+                  {columns.map(([title, field]) => (
+                    <td key={title} className={TD}>
+                      {value(row, field) || <span className="text-muted-foreground">—</span>}
+                    </td>
+                  ))}
+                  <td className={TD}>
+                    <form action={deleteSubmission} onSubmit={confirmDelete}>
+                      <input type="hidden" name="id" value={String(row.id)} />
+                      <input type="hidden" name="table" value={String(row.table)} />
+                      <button
+                        aria-label={`Supprimer la demande de ${row.name ?? row.email}`}
+                        className="w-8 h-8 flex items-center justify-center rounded-lg border border-destructive/40 text-destructive hover:bg-destructive/10 transition-colors"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </form>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </Card>
+    </>
   )
 }
 
@@ -168,7 +210,7 @@ export function AdminDashboard({ data }: { data: AdminData }) {
   ]
 
   const recent = [
-    ...data.registrations.map((r) => ({ type: "Préinscr.", label: `${r.name} · ${r.interest}`, date: r.created_at })),
+    ...data.registrations.map((r) => ({ type: "Préinscr.", label: `${r.name} · ${r.profile}`, date: r.created_at })),
     ...data.partners.map((p) => ({ type: "Partenariat", label: `${p.name}${p.tier ? ` · ${p.tier}` : ""}`, date: p.created_at })),
     ...data.contacts.map((c) => ({ type: "Contact", label: String(c.name), date: c.created_at })),
     ...data.subs.map((s) => ({ type: "Newsletter", label: String(s.email), date: s.created_at })),
@@ -297,8 +339,19 @@ export function AdminDashboard({ data }: { data: AdminData }) {
             <div>
               <SectionTitle count={data.registrations.length}>Préinscriptions</SectionTitle>
               <DataTable
-                columns={["Date", "Profil et pass", "Nom", "Email", "Organisation", "Détails"]}
-                rows={data.registrations.map((r) => [fmt(r.created_at), r.interest, r.name, r.email, r.company, r.message])}
+                name="preinscriptions"
+                columns={[
+                  ["Date", "created_at"],
+                  ["Profil", "profile"],
+                  ["Pass", "pass"],
+                  ["Nom", "name"],
+                  ["Email", "email"],
+                  ["Pays", "country"],
+                  ["Organisation", "company"],
+                  ["Langue", "language"],
+                  ["Message", "message"],
+                ]}
+                rows={data.registrations}
               />
             </div>
           )}
@@ -308,8 +361,16 @@ export function AdminDashboard({ data }: { data: AdminData }) {
             <div>
               <SectionTitle count={data.partners.length}>Partenariats</SectionTitle>
               <DataTable
-                columns={["Date", "Offre", "Nom", "Email", "Entreprise", "Message"]}
-                rows={data.partners.map((r) => [fmt(r.created_at), r.tier, r.name, r.email, r.company, r.message])}
+                name="partenariats"
+                columns={[
+                  ["Date", "created_at"],
+                  ["Nom", "name"],
+                  ["Email", "email"],
+                  ["Entreprise", "company"],
+                  ["Offre", "tier"],
+                  ["Message", "message"],
+                ]}
+                rows={data.partners}
               />
             </div>
           )}
@@ -319,8 +380,16 @@ export function AdminDashboard({ data }: { data: AdminData }) {
             <div>
               <SectionTitle count={data.contacts.length}>Contacts</SectionTitle>
               <DataTable
-                columns={["Date", "Nom", "Email", "Entreprise", "Intérêt", "Message"]}
-                rows={data.contacts.map((r) => [fmt(r.created_at), r.name, r.email, r.company, r.interest, r.message])}
+                name="contacts"
+                columns={[
+                  ["Date", "created_at"],
+                  ["Nom", "name"],
+                  ["Email", "email"],
+                  ["Entreprise", "company"],
+                  ["Intérêt", "interest"],
+                  ["Message", "message"],
+                ]}
+                rows={data.contacts}
               />
             </div>
           )}
@@ -330,8 +399,14 @@ export function AdminDashboard({ data }: { data: AdminData }) {
             <div>
               <SectionTitle count={data.subs.length}>Newsletter</SectionTitle>
               <DataTable
-                columns={["Date", "Email", "Source", "Statut"]}
-                rows={data.subs.map((r) => [fmt(r.created_at), r.email, r.source, r.status])}
+                name="newsletter"
+                columns={[
+                  ["Date", "created_at"],
+                  ["Email", "email"],
+                  ["Source", "source"],
+                  ["Statut", "status"],
+                ]}
+                rows={data.subs}
               />
             </div>
           )}
@@ -341,16 +416,17 @@ export function AdminDashboard({ data }: { data: AdminData }) {
             <div>
               <SectionTitle count={data.hackathon.length}>Inscriptions Hackathon</SectionTitle>
               <DataTable
-                columns={["Date", "Étape", "Nom", "Email", "Équipe", "Profil", "Message"]}
-                rows={data.hackathon.map((r) => [
-                  fmt(r.created_at),
-                  r.hackathon,
-                  r.name,
-                  r.email,
-                  r.team_name,
-                  r.profile,
-                  r.message,
-                ])}
+                name="hackathons"
+                columns={[
+                  ["Date", "created_at"],
+                  ["Étape", "hackathon"],
+                  ["Nom", "name"],
+                  ["Email", "email"],
+                  ["Équipe", "team_name"],
+                  ["Profil", "profile"],
+                  ["Message", "message"],
+                ]}
+                rows={data.hackathon}
               />
             </div>
           )}
@@ -425,7 +501,7 @@ export function AdminDashboard({ data }: { data: AdminData }) {
                                     {r.published ? "Dépublier" : "Publier"}
                                   </button>
                                 </form>
-                                <form action={deleteSpeaker}>
+                                <form action={deleteSpeaker} onSubmit={confirmDelete}>
                                   <input type="hidden" name="id" value={String(r.id)} />
                                   <button
                                     aria-label="Supprimer"
@@ -549,7 +625,7 @@ export function AdminDashboard({ data }: { data: AdminData }) {
                                     {r.published ? "Dépublier" : "Publier"}
                                   </button>
                                 </form>
-                                <form action={deleteSession}>
+                                <form action={deleteSession} onSubmit={confirmDelete}>
                                   <input type="hidden" name="id" value={String(r.id)} />
                                   <button
                                     aria-label="Supprimer"
@@ -649,7 +725,7 @@ export function AdminDashboard({ data }: { data: AdminData }) {
                                     {r.published ? "Dépublier" : "Publier"}
                                   </button>
                                 </form>
-                                <form action={deletePressRelease}>
+                                <form action={deletePressRelease} onSubmit={confirmDelete}>
                                   <input type="hidden" name="id" value={String(r.id)} />
                                   <button
                                     aria-label="Supprimer"
@@ -705,7 +781,7 @@ export function AdminDashboard({ data }: { data: AdminData }) {
                             <td className={TD}>{r.name}</td>
                             <td className={TD}>{r.email}</td>
                             <td className={`${TD} whitespace-nowrap`}>
-                              <form action={deleteMediaContact}>
+                              <form action={deleteMediaContact} onSubmit={confirmDelete}>
                                 <input type="hidden" name="id" value={String(r.id)} />
                                 <button
                                   aria-label="Supprimer"
@@ -773,7 +849,7 @@ export function AdminDashboard({ data }: { data: AdminData }) {
                             <td className={TD}>{r.username}</td>
                             <td className={`${TD} whitespace-nowrap`}>{fmt(r.created_at)}</td>
                             <td className={`${TD} whitespace-nowrap`}>
-                              <form action={deleteAdminUser}>
+                              <form action={deleteAdminUser} onSubmit={confirmDelete}>
                                 <input type="hidden" name="id" value={String(r.id)} />
                                 <button
                                   aria-label="Supprimer"

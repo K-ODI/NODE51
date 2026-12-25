@@ -1,10 +1,18 @@
 "use server"
 
 import { revalidatePath } from "next/cache"
+import { cookies } from "next/headers"
+import { redirect } from "next/navigation"
 import { getSupabaseAdmin } from "@/lib/supabase-admin"
-import { hashPassword } from "@/lib/admin-auth"
+import { hashPassword, verifySession } from "@/lib/admin-auth"
 
 const s = (fd: FormData, k: string) => String(fd.get(k) ?? "").trim()
+
+/** Seul accès à la base pour les actions ci-dessous : session admin exigée, en plus de proxy.ts. */
+async function adminDb() {
+  if (!(await verifySession((await cookies()).get("admin_session")?.value))) redirect("/admin/login")
+  return getSupabaseAdmin()
+}
 
 function refresh(...paths: string[]) {
   for (const p of paths) revalidatePath(p)
@@ -12,7 +20,7 @@ function refresh(...paths: string[]) {
 
 // ---------- Utilisateurs admin ----------
 export async function addAdminUser(formData: FormData) {
-  const supabase = getSupabaseAdmin()
+  const supabase = await adminDb()
   if (!supabase) return
   const username = s(formData, "username")
   const password = String(formData.get("password") ?? "")
@@ -23,7 +31,7 @@ export async function addAdminUser(formData: FormData) {
 }
 
 export async function deleteAdminUser(formData: FormData) {
-  const supabase = getSupabaseAdmin()
+  const supabase = await adminDb()
   if (!supabase) return
   const id = s(formData, "id")
   if (!id) return
@@ -31,9 +39,23 @@ export async function deleteAdminUser(formData: FormData) {
   refresh("/admin")
 }
 
+// ---------- Demandes reçues (formulaires publics) ----------
+const SUBMISSION_TABLES = ["contact_submissions", "partner_submissions", "newsletter_subscribers", "hackathon_registrations"]
+
+export async function deleteSubmission(formData: FormData) {
+  const supabase = await adminDb()
+  if (!supabase) return
+  const id = s(formData, "id")
+  const table = s(formData, "table")
+  if (!id || !SUBMISSION_TABLES.includes(table)) return
+  const { error } = await supabase.from(table).delete().eq("id", id)
+  if (error) throw new Error(`Suppression impossible : ${error.message}`)
+  refresh("/admin")
+}
+
 // ---------- Speakers ----------
 export async function addSpeaker(formData: FormData) {
-  const supabase = getSupabaseAdmin()
+  const supabase = await adminDb()
   if (!supabase) return
   const name = s(formData, "name")
   if (!name) return
@@ -51,7 +73,7 @@ export async function addSpeaker(formData: FormData) {
 }
 
 export async function updateSpeaker(formData: FormData) {
-  const supabase = getSupabaseAdmin()
+  const supabase = await adminDb()
   if (!supabase) return
   const id = s(formData, "id")
   const name = s(formData, "name")
@@ -72,7 +94,7 @@ export async function updateSpeaker(formData: FormData) {
 }
 
 export async function toggleSpeakerPublished(formData: FormData) {
-  const supabase = getSupabaseAdmin()
+  const supabase = await adminDb()
   if (!supabase) return
   const id = s(formData, "id")
   const published = s(formData, "published") === "true"
@@ -82,7 +104,7 @@ export async function toggleSpeakerPublished(formData: FormData) {
 }
 
 export async function deleteSpeaker(formData: FormData) {
-  const supabase = getSupabaseAdmin()
+  const supabase = await adminDb()
   if (!supabase) return
   const id = s(formData, "id")
   if (!id) return
@@ -92,7 +114,7 @@ export async function deleteSpeaker(formData: FormData) {
 
 // ---------- Communiqués ----------
 export async function addPressRelease(formData: FormData) {
-  const supabase = getSupabaseAdmin()
+  const supabase = await adminDb()
   if (!supabase) return
   const title = s(formData, "title")
   if (!title) return
@@ -107,7 +129,7 @@ export async function addPressRelease(formData: FormData) {
 }
 
 export async function togglePressPublished(formData: FormData) {
-  const supabase = getSupabaseAdmin()
+  const supabase = await adminDb()
   if (!supabase) return
   const id = s(formData, "id")
   const published = s(formData, "published") === "true"
@@ -117,7 +139,7 @@ export async function togglePressPublished(formData: FormData) {
 }
 
 export async function deletePressRelease(formData: FormData) {
-  const supabase = getSupabaseAdmin()
+  const supabase = await adminDb()
   if (!supabase) return
   const id = s(formData, "id")
   if (!id) return
@@ -127,7 +149,7 @@ export async function deletePressRelease(formData: FormData) {
 
 // ---------- Contacts presse ----------
 export async function addMediaContact(formData: FormData) {
-  const supabase = getSupabaseAdmin()
+  const supabase = await adminDb()
   if (!supabase) return
   const name = s(formData, "name")
   const email = s(formData, "email")
@@ -137,7 +159,7 @@ export async function addMediaContact(formData: FormData) {
 }
 
 export async function deleteMediaContact(formData: FormData) {
-  const supabase = getSupabaseAdmin()
+  const supabase = await adminDb()
   if (!supabase) return
   const id = s(formData, "id")
   if (!id) return
@@ -147,7 +169,7 @@ export async function deleteMediaContact(formData: FormData) {
 
 // ---------- Programme / Sessions ----------
 export async function addSession(formData: FormData) {
-  const supabase = getSupabaseAdmin()
+  const supabase = await adminDb()
   if (!supabase) return
   const title = s(formData, "title")
   if (!title) return
@@ -166,7 +188,7 @@ export async function addSession(formData: FormData) {
 }
 
 export async function updateSession(formData: FormData) {
-  const supabase = getSupabaseAdmin()
+  const supabase = await adminDb()
   if (!supabase) return
   const id = s(formData, "id")
   const title = s(formData, "title")
@@ -188,7 +210,7 @@ export async function updateSession(formData: FormData) {
 }
 
 export async function toggleSessionPublished(formData: FormData) {
-  const supabase = getSupabaseAdmin()
+  const supabase = await adminDb()
   if (!supabase) return
   const id = s(formData, "id")
   const published = s(formData, "published") === "true"
@@ -198,7 +220,7 @@ export async function toggleSessionPublished(formData: FormData) {
 }
 
 export async function deleteSession(formData: FormData) {
-  const supabase = getSupabaseAdmin()
+  const supabase = await adminDb()
   if (!supabase) return
   const id = s(formData, "id")
   if (!id) return
