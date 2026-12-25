@@ -34,7 +34,7 @@ export function PrivacyView({ lang }: { lang: Lang }) {
         <div className="max-w-3xl">
           <Block title={t("RESPONSABLE DU TRAITEMENT", "DATA CONTROLLER")}>
             <p>
-              {t("Le responsable du traitement est l'équipe organisatrice de NODE 51, éditrice du site node51.io. Pour toute question : ", "The data controller is the NODE 51 organising team, publisher of node51.io. For any question: ")}
+              {t("Le responsable du traitement est NODE51 LIMITED, éditeur du site node51.io (Office 18293, 182-184 High Street North, East Ham, London, E6 2JA, Royaume-Uni). Pour toute question : ", "The data controller is NODE51 LIMITED, publisher of node51.io (Office 18293, 182-184 High Street North, East Ham, London, E6 2JA, United Kingdom). For any question: ")}
               {mail}
               .
             </p>
@@ -78,7 +78,7 @@ export function PrivacyView({ lang }: { lang: Lang }) {
               .
             </p>
             <p>
-              {t("Vous pouvez également saisir l'autorité de contrôle compétente (CDP au Sénégal, CNIL en France).", "You can also contact the relevant supervisory authority (CDP in Senegal, CNIL in France).")}
+              {t("Vous pouvez également saisir l'autorité de contrôle compétente (CDP au Sénégal, CNIL en France, ICO au Royaume-Uni).", "You can also contact the relevant supervisory authority (CDP in Senegal, CNIL in France, ICO in the United Kingdom).")}
             </p>
           </Block>
           <Block title={t("COOKIES", "COOKIES")}>

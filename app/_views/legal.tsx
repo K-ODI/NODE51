@@ -36,7 +36,17 @@ export function LegalView({ lang }: { lang: Lang }) {
         <div className="max-w-3xl">
           <Block title={t("ÉDITEUR DU SITE", "PUBLISHER")}>
             <p>
-              {t("Le site node51.io est édité par l'équipe organisatrice de NODE 51. La dénomination sociale, la forme juridique, le numéro d'immatriculation et l'adresse du siège seront publiés ici.", "The node51.io website is published by the NODE 51 organising team. The company name, legal form, registration number and registered address will be published here.")}
+              {t("Le site node51.io est édité par ", "The node51.io website is published by ")}
+              {strong("NODE51 LIMITED")}
+              {t(", société immatriculée au Royaume-Uni.", ", a company registered in the United Kingdom.")}
+            </p>
+            <p>
+              {t("Adresse : ", "Address: ")}
+              Office 18293, 182-184 High Street North, East Ham, London, E6 2JA, {t("Royaume-Uni", "United Kingdom")}
+            </p>
+            <p>
+              {t("Directrice de publication : ", "Publication director: ")}
+              Sophie Dieng
             </p>
             <p>
               Email : {mail}
