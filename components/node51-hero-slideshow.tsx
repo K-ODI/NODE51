@@ -7,8 +7,7 @@
  *
  * Install:  npm i framer-motion
  * Assets:   copy /public/slides/*.webp into your Next.js /public/slides folder
- * Fonts:    add Big Shoulders Display, Hanken Grotesk and IBM Plex Mono
- *           (next/font/google) or keep the fallbacks below.
+ * Fonts:    Big Shoulders (display), Inter and Space Mono, loaded in app/_site/html.tsx
  *
  * Usage:
  *   <section className="relative h-[100svh] overflow-hidden">
@@ -24,7 +23,10 @@
  *   - respects prefers-reduced-motion (no zoom, no stagger, plain fade)
  */
 
-import { useCallback, useEffect, useState } from "react";
+import { useLang } from "@/lib/use-lang"
+import Link from "next/link";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { tr, type T } from "@/lib/i18n";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 
 type Slide = {
@@ -39,56 +41,55 @@ type Slide = {
   focus: string; // object-position for the portrait
 };
 
-export const SLIDES: Slide[] = [
+const getSlides = (t: T): Slide[] => [
   {
     id: "mouvement",
     src: "/slides/mouvement.webp",
-    eyebrow: "Rejoignez le mouvement",
-    title: ["Écrivons", "l'histoire", "ensemble"],
+    eyebrow: t("Rejoignez le mouvement", "Join the movement"),
+    title: t(["Écrivons", "l'histoire", "ensemble"], ["Let's write", "history", "together"]),
     accentLine: 1,
-    body: "NODE 51 n'est pas qu'un événement : c'est le catalyseur d'une transformation historique.",
-    stat: { value: "06.04.27", label: "Dakar, Sénégal" },
+    body: t("NODE 51 n'est pas qu'un événement : c'est le catalyseur d'une transformation historique.", "NODE 51 is more than an event: it is the catalyst for a historic transformation."),
     bg: "#0c3042",
     focus: "40% 30%",
   },
   {
     id: "excellence",
     src: "/slides/excellence.webp",
-    eyebrow: "II · Excellence continentale",
-    title: ["Le hub", "d'innovation", "du monde"],
+    eyebrow: t("II · Excellence continentale", "II · Continental excellence"),
+    title: t(["Le hub", "d'innovation", "du monde"], ["The world's", "innovation", "hub"]),
     accentLine: 1,
-    body: "Positionner l'Afrique comme hub d'innovation reconnu mondialement.",
+    body: t("Positionner l'Afrique comme hub d'innovation reconnu mondialement.", "Positioning Africa as a globally recognised innovation hub."),
     bg: "#013640",
     focus: "72% 30%",
   },
   {
     id: "souverainete",
     src: "/slides/souverainete.webp",
-    eyebrow: "I · Souveraineté numérique",
-    title: ["Notre", "infrastructure,", "nos règles"],
+    eyebrow: t("I · Souveraineté numérique", "I · Digital sovereignty"),
+    title: t(["Notre", "infrastructure,", "nos règles"], ["Our", "infrastructure,", "our rules"]),
     accentLine: 1,
-    body: "Construire une infrastructure technologique africaine indépendante et résiliente.",
+    body: t("Construire une infrastructure technologique africaine indépendante et résiliente.", "Building independent and resilient African technology infrastructure."),
     bg: "#1d4c5c",
     focus: "80% 40%",
   },
   {
     id: "talents",
     src: "/slides/talents.webp",
-    eyebrow: "III · Impact mesurable",
-    title: ["Des idées", "aux résultats", "concrets"],
+    eyebrow: t("III · Impact mesurable", "III · Measurable impact"),
+    title: t(["Des idées", "aux résultats", "concrets"], ["From ideas", "to concrete", "results"]),
     accentLine: 2,
-    body: "Transformer les idées en actions concrètes, avec des résultats quantifiables.",
-    stat: { value: "1M", label: "talents à former" },
+    body: t("Transformer les idées en actions concrètes, avec des résultats quantifiables.", "Turning ideas into concrete action, with measurable results."),
+    stat: { value: "1M", label: t("talents à former", "people to train") },
     bg: "#094654",
     focus: "85% 40%",
   },
   {
     id: "vision",
     src: "/slides/vision.webp",
-    eyebrow: "Vision · Dakar 2027",
-    title: ["Producteur", "global de", "technologies"],
+    eyebrow: t("Vision · Dakar 2027", "Vision · Dakar 2027"),
+    title: t(["Producteur", "global de", "technologies"], ["Global", "technology", "producer"]),
     accentLine: 0,
-    body: "Faire de l'Afrique un producteur global de technologies, et plus qu'un simple consommateur.",
+    body: t("Faire de l'Afrique un producteur global de technologies, et plus qu'un simple consommateur.", "Making Africa a global producer of technology, not just a consumer."),
     bg: "#043846",
     focus: "45% 35%",
   },
@@ -97,21 +98,30 @@ export const SLIDES: Slide[] = [
 const DURATION = 7000;
 const EASE = [0.22, 1, 0.36, 1] as const;
 
-const FONT_DISPLAY = '"Big Shoulders Display", "Oswald", "Arial Narrow", sans-serif';
-const FONT_BODY = '"Hanken Grotesk", "Helvetica Neue", Arial, sans-serif';
-const FONT_MONO = '"IBM Plex Mono", ui-monospace, "SFMono-Regular", monospace';
+const FONT_DISPLAY = 'var(--font-big-shoulders), "Oswald", "Arial Narrow", sans-serif';
+const FONT_BODY = 'var(--font-inter), "Helvetica Neue", Arial, sans-serif';
+const FONT_MONO = 'var(--font-space-mono), ui-monospace, "SFMono-Regular", monospace';
 const CYAN = "#3fe6da";
 
+/** Jours restants, calculés dans le navigateur (la page est générée à l'avance). */
+function Countdown() {
+  const { t } = useLang();
+  const [days, setDays] = useState(0);
+  useEffect(() => setDays(Math.ceil((Date.UTC(2027, 3, 6) - Date.now()) / 86_400_000)), []);
+  if (days < 1) return null;
+  return <span className="font-bold text-[#3fe6da]"> · {t(`J-${days}`, `${days} ${days === 1 ? "DAY" : "DAYS"} TO GO`)}</span>;
+}
+
 export default function Node51HeroSlideshow({
-  slides = SLIDES,
   interval = DURATION,
   showCopy = true,
 }: {
-  slides?: Slide[];
   interval?: number;
   /** set false to use it as a pure image background behind your own hero copy */
   showCopy?: boolean;
 }) {
+  const { lang, t, href } = useLang();
+  const slides = useMemo(() => getSlides(tr(lang)), [lang]);
   const reduce = useReducedMotion();
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -326,11 +336,25 @@ export default function Node51HeroSlideshow({
               )}
             </motion.div>
           </AnimatePresence>
+
+          {/* Fixe d'une slide à l'autre : l'action et la date restent toujours visibles */}
+          <div className="mt-7 flex flex-wrap gap-2 font-mono text-xs font-bold sm:gap-3 sm:tracking-wider">
+            <Link href={href("/participer")} className="bg-primary px-4 py-4 sm:px-6 text-primary-foreground transition-colors hover:bg-primary/85">
+              {t("ME PRÉINSCRIRE", "PRE-REGISTER")}
+            </Link>
+            <Link href={href("/#partenaires")} className="border border-white/60 px-4 py-4 sm:px-6 text-white transition-colors hover:bg-white hover:text-black">
+              {t("DEVENIR PARTENAIRE", "BECOME A PARTNER")}
+            </Link>
+          </div>
+          <p className="mt-5 font-mono text-xs tracking-wider text-white/85">
+            {t("6 AVRIL 2027 · DAKAR, SÉNÉGAL", "6 APRIL 2027 · DAKAR, SENEGAL")}
+            <Countdown />
+          </p>
         </div>
       )}
 
       {/* ——— progress rail ——— */}
-      <nav className="n51-rail" aria-label="Choisir un message" style={{ position: "absolute", zIndex: 4 }}>
+      <nav className="n51-rail" aria-label={t("Choisir un message", "Choose a message")} style={{ position: "absolute", zIndex: 4 }}>
         {slides.map((s, i) => (
           <button
             key={s.id}
@@ -379,9 +403,9 @@ const CSS = `
 .n51-track{ position:relative; display:block; height:2px; background:rgba(238,247,246,.18); overflow:hidden; }
 .n51-fill{ position:absolute; inset:0; background:${CYAN}; transform-origin:left; display:block; }
 @media (max-width: 760px){
-  .n51-portrait{ width:100%; }
+  .n51-portrait{ width:100%; bottom:36% !important; }
   .n51-scrim{ background:
-    linear-gradient(0deg, var(--bg) 18%, color-mix(in srgb, var(--bg) 75%, transparent) 45%, transparent 70%); }
+    linear-gradient(0deg, var(--bg) 37%, color-mix(in srgb, var(--bg) 70%, transparent) 50%, transparent 66%); }
   .n51-copy{ bottom:92px; }
   .n51-num{ display:none; }
 }

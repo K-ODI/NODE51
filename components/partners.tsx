@@ -1,8 +1,11 @@
 "use client"
 
+import { useLang } from "@/lib/use-lang"
 import type React from "react"
 import { useState } from "react"
 import { Reveal } from "@/components/ui/reveal"
+import { FormError } from "@/components/form-error"
+import { useSubmit } from "@/lib/use-submit"
 
 const LABEL = "block font-mono text-xs tracking-widest text-muted-foreground"
 const INPUT =
@@ -11,28 +14,12 @@ const EMPTY = { name: "", email: "", company: "", message: "" }
 
 export function Partners() {
   const [form, setForm] = useState(EMPTY)
-  const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle")
-  const [errorMsg, setErrorMsg] = useState("")
+  const { t } = useLang()
+  const { status, submit } = useSubmit("/api/partner")
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    setStatus("loading")
-    try {
-      const res = await fetch("/api/partner", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(form),
-      })
-      if (!res.ok) {
-        const body = await res.json().catch(() => ({}))
-        throw new Error(body.error || "Une erreur est survenue.")
-      }
-      setStatus("success")
-      setForm(EMPTY)
-    } catch (err) {
-      setStatus("error")
-      setErrorMsg(err instanceof Error ? err.message : "Une erreur est survenue.")
-    }
+    if (await submit(form)) setForm(EMPTY)
   }
 
   return (
@@ -61,19 +48,18 @@ export function Partners() {
           </span>
           <div className="flex flex-col">
             <div className="w-12 h-px bg-primary mb-2" />
-            <span className="font-mono text-sm lg:text-base tracking-[0.3em] text-primary">PARTENARIATS</span>
+            <span className="font-mono text-sm lg:text-base tracking-[0.3em] text-primary">{t("PARTENARIATS", "PARTNERSHIPS")}</span>
           </div>
         </Reveal>
 
         <Reveal className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6 mb-10 lg:mb-16" delay={0.1}>
           <h2 className="text-3xl lg:text-7xl font-black text-foreground">
-            INVESTISSEZ DANS
+            {t("INVESTISSEZ DANS", "INVEST IN")}
             <br />
-            <span className="text-stroke text-primary">L'AVENIR</span>
+            <span className="text-stroke text-primary">{t("L'AVENIR", "THE FUTURE")}</span>
           </h2>
           <p className="text-muted-foreground max-w-md lg:text-right">
-            Devenir partenaire de NODE 51, c'est s'associer à un mouvement historique qui repositionne l'Afrique sur
-            l'échiquier technologique mondial.
+            {t("Devenir partenaire de NODE 51, c'est s'associer à un mouvement historique qui repositionne l'Afrique sur l'échiquier technologique mondial.", "Partnering with NODE 51 means joining a historic movement that is repositioning Africa on the global technology stage.")}
           </p>
         </Reveal>
 
@@ -86,7 +72,7 @@ export function Partners() {
             <div className="space-y-6">
               <div>
                 <label htmlFor="partner-name" className={LABEL}>
-                  NOM COMPLET *
+                  {t("NOM COMPLET *", "FULL NAME *")}
                 </label>
                 <input
                   id="partner-name"
@@ -101,7 +87,7 @@ export function Partners() {
               </div>
               <div>
                 <label htmlFor="partner-email" className={LABEL}>
-                  EMAIL PROFESSIONNEL *
+                  {t("EMAIL PROFESSIONNEL *", "WORK EMAIL *")}
                 </label>
                 <input
                   id="partner-email"
@@ -116,7 +102,7 @@ export function Partners() {
               </div>
               <div>
                 <label htmlFor="partner-company" className={LABEL}>
-                  ENTREPRISE / ORGANISATION
+                  {t("ENTREPRISE / ORGANISATION", "COMPANY / ORGANISATION")}
                 </label>
                 <input
                   id="partner-company"
@@ -132,7 +118,7 @@ export function Partners() {
 
             <div className="flex flex-col">
               <label htmlFor="partner-message" className={LABEL}>
-                VOTRE DEMANDE *
+                {t("VOTRE DEMANDE *", "YOUR REQUEST *")}
               </label>
               <textarea
                 id="partner-message"
@@ -151,18 +137,14 @@ export function Partners() {
                 disabled={status === "loading"}
                 className="w-full bg-primary text-primary-foreground rounded-lg py-3 lg:py-4 font-mono text-sm tracking-widest hover:bg-primary/90 transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
               >
-                {status === "loading" ? "ENVOI…" : "ENVOYER MA DEMANDE"}
+                {status === "loading" ? t("ENVOI…", "SENDING…") : t("ENVOYER MA DEMANDE", "SEND MY REQUEST")}
               </button>
               {status === "success" && (
                 <p className="mt-4 font-mono text-sm text-primary" role="status">
-                  ✓ Demande envoyée. Notre équipe partenariats vous répondra rapidement.
+                  {t("✓ Demande envoyée. Notre équipe partenariats vous répondra rapidement.", "✓ Request sent. Our partnerships team will get back to you shortly.")}
                 </p>
               )}
-              {status === "error" && (
-                <p className="mt-4 font-mono text-sm text-destructive" role="alert">
-                  {errorMsg}
-                </p>
-              )}
+              {status === "error" && <FormError />}
             </div>
           </form>
         </Reveal>

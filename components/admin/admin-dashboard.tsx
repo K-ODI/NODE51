@@ -17,6 +17,7 @@ import {
   Users,
   LogOut,
   Code2,
+  Ticket,
   type LucideIcon,
 } from "lucide-react"
 import {
@@ -35,7 +36,7 @@ import {
   updateSession,
   toggleSessionPublished,
   deleteSession,
-} from "@/app/admin/actions"
+} from "@/app/(fr)/admin/actions"
 
 const CATEGORIES = ["IA & DATA", "BLOCKCHAIN", "GREENTECH", "WOMEN IN TECH", "QUANTUM & IoT"]
 
@@ -45,6 +46,7 @@ const fmtDate = (d: string | null) => (d ? new Date(d).toLocaleDateString("fr-FR
 
 export interface AdminData {
   contacts: Record<string, string | null>[]
+  registrations: Record<string, string | null>[]
   subs: Record<string, string | null>[]
   partners: Record<string, string | null>[]
   speakers: Record<string, string | boolean | null>[]
@@ -142,6 +144,7 @@ export function AdminDashboard({ data }: { data: AdminData }) {
 
   const nav: { id: string; label: string; icon: LucideIcon; count?: number }[] = [
     { id: "overview", label: "Vue d'ensemble", icon: LayoutDashboard },
+    { id: "registrations", label: "Préinscriptions", icon: Ticket, count: data.registrations.length },
     { id: "partners", label: "Partenariats", icon: Handshake, count: data.partners.length },
     { id: "contacts", label: "Contacts", icon: MessageSquare, count: data.contacts.length },
     { id: "newsletter", label: "Newsletter", icon: Mail, count: data.subs.length },
@@ -154,6 +157,7 @@ export function AdminDashboard({ data }: { data: AdminData }) {
   ]
 
   const kpis: { label: string; value: number; Icon: LucideIcon }[] = [
+    { label: "Préinscrits", value: data.registrations.length, Icon: Ticket },
     { label: "Partenaires", value: data.partners.length, Icon: Handshake },
     { label: "Contacts", value: data.contacts.length, Icon: MessageSquare },
     { label: "Abonnés", value: data.subs.length, Icon: Mail },
@@ -164,6 +168,7 @@ export function AdminDashboard({ data }: { data: AdminData }) {
   ]
 
   const recent = [
+    ...data.registrations.map((r) => ({ type: "Préinscr.", label: `${r.name} · ${r.interest}`, date: r.created_at })),
     ...data.partners.map((p) => ({ type: "Partenariat", label: `${p.name}${p.tier ? ` · ${p.tier}` : ""}`, date: p.created_at })),
     ...data.contacts.map((c) => ({ type: "Contact", label: String(c.name), date: c.created_at })),
     ...data.subs.map((s) => ({ type: "Newsletter", label: String(s.email), date: s.created_at })),
@@ -255,7 +260,7 @@ export function AdminDashboard({ data }: { data: AdminData }) {
           {/* ===== Overview ===== */}
           {active === "overview" && (
             <div className="space-y-8">
-              <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-4">
+              <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4">
                 {kpis.map((k) => (
                   <KpiCard key={k.label} label={k.label} value={k.value} Icon={k.Icon} />
                 ))}
@@ -284,6 +289,17 @@ export function AdminDashboard({ data }: { data: AdminData }) {
                   )}
                 </Card>
               </div>
+            </div>
+          )}
+
+          {/* ===== Préinscriptions ===== */}
+          {active === "registrations" && (
+            <div>
+              <SectionTitle count={data.registrations.length}>Préinscriptions</SectionTitle>
+              <DataTable
+                columns={["Date", "Profil et pass", "Nom", "Email", "Organisation", "Détails"]}
+                rows={data.registrations.map((r) => [fmt(r.created_at), r.interest, r.name, r.email, r.company, r.message])}
+              />
             </div>
           )}
 

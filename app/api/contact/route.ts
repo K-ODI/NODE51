@@ -7,7 +7,7 @@ const contactSchema = z.object({
   name: z.string().trim().min(1, "Nom requis").max(200),
   email: z.string().trim().email("Email invalide").max(320),
   company: z.string().trim().max(200).optional().default(""),
-  interest: z.string().trim().max(50).optional().default(""),
+  interest: z.string().trim().max(80).optional().default(""),
   message: z.string().trim().max(5000).optional().default(""),
 })
 

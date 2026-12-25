@@ -1,47 +1,62 @@
 "use client"
 
+import { useLang } from "@/lib/use-lang"
+import Link from "next/link"
 import { motion } from "framer-motion"
 import { Reveal } from "@/components/ui/reveal"
 
 const EASE = [0.22, 1, 0.36, 1] as const
 
 export function Audience() {
+  const { t, href } = useLang()
   const audiences = [
     {
       code: "ENT",
-      title: "ENTREPRISES",
-      desc: "Multinationales, ETI et PME africaines en quête de talents et de partenariats stratégiques",
+      title: t("ENTREPRISES", "COMPANIES"),
+      desc: t("Multinationales, ETI et PME africaines en quête de talents et de partenariats stratégiques", "African multinationals, mid-caps and SMEs looking for talent and strategic partnerships"),
       count: "200+",
+      link: "/participer?profil=exposant",
+      cta: t("Exposer", "Exhibit"),
     },
     {
       code: "GOV",
-      title: "GOUVERNEMENTS",
-      desc: "Ministères et institutions publiques façonnant les politiques digitales du continent",
+      title: t("GOUVERNEMENTS", "GOVERNMENTS"),
+      desc: t("Ministères et institutions publiques façonnant les politiques digitales du continent", "Ministries and public institutions shaping the continent's digital policies"),
       count: "15+",
+      link: "/#partenaires",
+      cta: t("Contact", "Contact"),
     },
     {
       code: "EDU",
-      title: "UNIVERSITÉS",
-      desc: "Établissements d'enseignement supérieur et centres de recherche formant les talents de demain",
+      title: t("UNIVERSITÉS", "UNIVERSITIES"),
+      desc: t("Établissements d'enseignement supérieur et centres de recherche formant les talents de demain", "Higher education institutions and research centres training tomorrow's talent"),
       count: "10+",
+      link: "/participer?profil=visiteur",
+      cta: t("Se préinscrire", "Pre-register"),
     },
     {
       code: "STR",
       title: "STARTUPS",
-      desc: "Entrepreneurs développant les solutions technologiques qui transforment l'Afrique",
+      desc: t("Entrepreneurs développant les solutions technologiques qui transforment l'Afrique", "Entrepreneurs building the technology solutions transforming Africa"),
       count: "500+",
+      link: "/participer?profil=startup",
+      cta: t("Candidater", "Apply"),
     },
     {
       code: "INV",
-      title: "INVESTISSEURS",
-      desc: "VC, fonds d'investissement et business angels cherchant les prochaines licornes",
+      title: t("INVESTISSEURS", "INVESTORS"),
+      desc: t("VC, fonds d'investissement et business angels cherchant les prochaines licornes", "VCs, investment funds and business angels looking for the next unicorns"),
       count: "50+",
+      link: "/participer?profil=investisseur",
+      cta: t("Se préinscrire", "Pre-register"),
     },
     {
       code: "NGO",
-      title: "ONG & FONDATIONS",
-      desc: "Organisations engagées dans le développement des compétences et l'inclusion numérique",
+      title: t("ONG & FONDATIONS", "NGOs & FOUNDATIONS"),
+      desc: t("Organisations engagées dans le développement des compétences et l'inclusion numérique", "Organisations committed to skills development and digital inclusion"),
       count: "15+",
+      link: "/#partenaires",
+      cta: t("Contact", "Contact"),
     },
   ]
 
@@ -60,17 +75,17 @@ export function Audience() {
 
         <Reveal delay={0.1}>
           <h2 className="text-3xl lg:text-7xl font-black text-foreground mb-4">
-            L'ÉLITE TECH
+            {t("L'ÉLITE TECH", "AFRICA'S")}
             <br />
-            <span className="text-stroke text-primary">AFRICAINE</span>
+            <span className="text-stroke text-primary">{t("AFRICAINE", "TECH LEADERS")}</span>
           </h2>
           <p className="text-base lg:text-lg text-muted-foreground max-w-2xl mb-10 lg:mb-16">
-            NODE 51 réunit la crème de l'écosystème tech continental et international autour d'une vision commune.
+            {t("NODE 51 veut réunir l'écosystème tech du continent et ses partenaires internationaux. Choisissez votre parcours.", "NODE 51 aims to bring together the continent's tech ecosystem and its international partners. Choose your path.")}
           </p>
         </Reveal>
 
         {/* Audience grid */}
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-px bg-border">
+        <div className="snap-row grid md:grid-cols-2 lg:grid-cols-3 gap-px md:bg-border">
           {audiences.map((item, i) => (
             <motion.div
               key={item.code}
@@ -79,7 +94,7 @@ export function Audience() {
               viewport={{ once: true, margin: "0px 0px -10% 0px" }}
               transition={{ duration: 0.5, ease: EASE, delay: (i % 3) * 0.08 }}
               whileHover={{ y: -6 }}
-              className="bg-background p-6 group hover:bg-secondary transition-colors relative"
+              className="bg-card md:bg-background p-6 group hover:bg-secondary transition-colors relative"
             >
               {/* Code badge */}
               <span className="font-mono text-[10px] tracking-widest text-primary bg-primary/10 px-2 py-1">
@@ -89,10 +104,17 @@ export function Audience() {
               <h3 className="text-lg lg:text-xl font-black text-foreground mt-4 mb-2">{item.title}</h3>
               <p className="text-sm text-muted-foreground leading-relaxed">{item.desc}</p>
 
-              {/* Count */}
-              <div className="absolute bottom-4 right-4">
-                <span className="text-3xl font-display font-black text-foreground/10 group-hover:text-primary/20 transition-colors">
-                  {item.count}
+              {/* Parcours + objectif */}
+              <div className="mt-6 flex items-end justify-between gap-4">
+                <Link
+                  href={href(item.link)}
+                  className="whitespace-nowrap font-mono text-xs tracking-wider text-primary after:absolute after:inset-0 hover:underline"
+                >
+                  {item.cta} →
+                </Link>
+                <span className="text-right">
+                  <span className="block text-2xl font-display font-black text-foreground/40">{item.count}</span>
+                  <span className="block font-mono text-[10px] text-muted-foreground">{t("objectif 2027", "2027 target")}</span>
                 </span>
               </div>
             </motion.div>
@@ -105,13 +127,14 @@ export function Audience() {
             {[...Array(2)].map((_, i) => (
               <div key={i} className="flex gap-12">
                 {[
-                  "10 000 VISITEURS",
-                  "150 SPEAKERS",
-                  "20 PAYS AFRICAINS",
-                  "50 VCs",
-                  "200 ENTREPRISES",
-                  "500 STARTUPS",
-                  "2000 OPPORTUNITÉS",
+                  t("NOS OBJECTIFS 2027", "OUR 2027 TARGETS"),
+                  t("1 500 PARTICIPANTS ATTENDUS", "1,500 PARTICIPANTS EXPECTED"),
+                  t("150 SPEAKERS ATTENDUS", "150 SPEAKERS EXPECTED"),
+                  t("20 PAYS AFRICAINS", "20 AFRICAN COUNTRIES"),
+                  t("50 INVESTISSEURS", "50 INVESTORS"),
+                  t("200 ENTREPRISES", "200 COMPANIES"),
+                  t("500 STARTUPS", "500 STARTUPS"),
+                  t("2 000 OPPORTUNITÉS", "2,000 OPPORTUNITIES"),
                 ].map((text) => (
                   <span key={text} className="flex items-center gap-4">
                     <span className="w-2 h-2 bg-primary" />

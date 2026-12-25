@@ -1,9 +1,11 @@
 "use client"
 
+import { useLang } from "@/lib/use-lang"
 import { useRef } from "react"
 import { Reveal } from "@/components/ui/reveal"
 
 export function Vision() {
+  const { t } = useLang()
   const containerRef = useRef<HTMLDivElement>(null)
 
   return (
@@ -28,12 +30,12 @@ export function Vision() {
           <blockquote className="relative">
             <span className="absolute -left-4 -top-8 text-8xl font-black text-primary/20">"</span>
             <p className="text-2xl sm:text-3xl lg:text-[clamp(1rem,2vw,2.4rem)] lg:whitespace-nowrap font-black leading-[1.1] tracking-tight text-foreground">
-              Faire de l'Afrique un{" "}
+              {t("Faire de l'Afrique un", "Making Africa a")}{" "}
               <span className="relative inline-block">
-                <span className="relative z-10">producteur global</span>
+                <span className="relative z-10">{t("producteur global", "global producer")}</span>
                 <span className="absolute bottom-2 left-0 w-full h-3 bg-primary/30 -z-0" />
               </span>{" "}
-              de technologies, et plus qu'un simple consommateur.
+              {t("de technologies, et plus qu'un simple consommateur.", "of technology, not just a consumer.")}
             </p>
           </blockquote>
         </Reveal>
@@ -43,21 +45,21 @@ export function Vision() {
           {[
             {
               number: "I",
-              title: "SOUVERAINETÉ",
-              subtitle: "NUMÉRIQUE",
-              desc: "Construire une infrastructure technologique africaine indépendante et résiliente.",
+              title: t("SOUVERAINETÉ", "DIGITAL"),
+              subtitle: t("NUMÉRIQUE", "SOVEREIGNTY"),
+              desc: t("Construire une infrastructure technologique africaine indépendante et résiliente.", "Building independent and resilient African technology infrastructure."),
             },
             {
               number: "II",
-              title: "EXCELLENCE",
-              subtitle: "CONTINENTALE",
-              desc: "Positionner l'Afrique comme hub d'innovation reconnu mondialement.",
+              title: t("EXCELLENCE", "CONTINENTAL"),
+              subtitle: t("CONTINENTALE", "EXCELLENCE"),
+              desc: t("Positionner l'Afrique comme hub d'innovation reconnu mondialement.", "Positioning Africa as a globally recognised innovation hub."),
             },
             {
               number: "III",
-              title: "IMPACT",
-              subtitle: "MESURABLE",
-              desc: "Transformer les idées en actions concrètes avec des résultats quantifiables.",
+              title: t("IMPACT", "MEASURABLE"),
+              subtitle: t("MESURABLE", "IMPACT"),
+              desc: t("Transformer les idées en actions concrètes avec des résultats quantifiables.", "Turning ideas into concrete action with measurable results."),
             },
           ].map((pillar) => (
             <div key={pillar.number} className="bg-background p-6 lg:p-10 group hover:bg-card transition-colors">
@@ -76,21 +78,21 @@ export function Vision() {
         {/* Market opportunity */}
         <div className="mt-12 lg:mt-20 grid lg:grid-cols-2 gap-8 lg:gap-12 items-center">
           <div>
-            <h3 className="font-mono text-xs tracking-widest text-primary mb-6">L'OPPORTUNITÉ AFRICAINE</h3>
+            <h3 className="font-mono text-xs tracking-widest text-primary mb-6">{t("L'OPPORTUNITÉ AFRICAINE", "THE AFRICAN OPPORTUNITY")}</h3>
             <p className="text-lg lg:text-2xl text-foreground leading-relaxed">
-              D'ici 2030, le marché tech africain atteindra{" "}
-              <span className="font-black text-primary">180 milliards $</span>. L'Afrique compte{" "}
-              <span className="font-black text-primary">700+ hubs tech</span> et a généré{" "}
-              <span className="font-black text-primary">5 milliards $</span> de financement startup en 2022.
+              {t("D'ici 2030, le marché tech africain atteindra", "By 2030, the African tech market will reach")}{" "}
+              <span className="font-black text-primary">{t("180 milliards $", "$180 billion")}</span>{t(". L'Afrique compte", ". Africa has")}{" "}
+              <span className="font-black text-primary">{t("700+ hubs tech", "700+ tech hubs")}</span> {t("et a généré", "and raised")}{" "}
+              <span className="font-black text-primary">{t("5 milliards $", "$5 billion")}</span> {t("de financement startup en 2022.", "in startup funding in 2022.")}
             </p>
           </div>
 
           <div className="grid grid-cols-2 gap-px bg-border">
             {[
-              { value: "180B$", label: "Marché 2030" },
-              { value: "700+", label: "Tech Hubs" },
-              { value: "5B$", label: "VC 2022" },
-              { value: "1M", label: "Talents à former" },
+              { value: t("180 Md$", "$180B"), label: t("Marché 2030", "2030 market") },
+              { value: "700+", label: t("Hubs tech", "Tech hubs") },
+              { value: t("5 Md$", "$5B"), label: t("Financement 2022", "2022 funding") },
+              { value: "1M", label: t("Talents à former", "People to train") },
             ].map((stat) => (
               <div key={stat.label} className="bg-card p-4 lg:p-6 text-center">
                 <div className="text-2xl lg:text-3xl font-display font-black text-primary">{stat.value}</div>

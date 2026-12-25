@@ -1,11 +1,13 @@
 "use client"
 
+import { useLang } from "@/lib/use-lang"
 import { useState } from "react"
+import type { T } from "@/lib/i18n"
 import { motion, AnimatePresence } from "framer-motion"
 import { Reveal } from "@/components/ui/reveal"
 import { InteractiveImageAccordion } from "@/components/ui/interactive-image-accordion"
 
-const zones = [
+const getZones = (t: T) => [
   {
     id: "ai",
     number: "01",
@@ -13,12 +15,12 @@ const zones = [
     subtitle: "HALL",
     accent: "#22d3ee", // cyan
     description:
-      "L'intelligence artificielle représente une opportunité majeure pour l'Afrique de développer des solutions adaptées à ses réalités.",
+      t("L'intelligence artificielle représente une opportunité majeure pour l'Afrique de développer des solutions adaptées à ses réalités.", "Artificial intelligence is a major opportunity for Africa to develop solutions suited to its own realities."),
     topics: [
-      "Machine Learning appliqué aux défis africains",
-      "Éthique et régulation de l'IA",
-      "Souveraineté des données",
-      "IA générative africaine",
+      t("Machine Learning appliqué aux défis africains", "Machine learning for African challenges"),
+      t("Éthique et régulation de l'IA", "AI ethics and regulation"),
+      t("Souveraineté des données", "Data sovereignty"),
+      t("IA générative africaine", "African generative AI"),
     ],
   },
   {
@@ -28,12 +30,12 @@ const zones = [
     subtitle: "ARENA",
     accent: "#f59e0b", // amber
     description:
-      "La révolution blockchain offre à l'Afrique l'opportunité de construire des systèmes financiers inclusifs et transparents.",
+      t("La révolution blockchain offre à l'Afrique l'opportunité de construire des systèmes financiers inclusifs et transparents.", "The blockchain revolution gives Africa the opportunity to build inclusive, transparent financial systems."),
     topics: [
-      "DeFi et inclusion financière",
-      "Tokenisation d'actifs africains",
-      "Identité numérique souveraine",
-      "Smart contracts agriculture",
+      t("DeFi et inclusion financière", "DeFi and financial inclusion"),
+      t("Tokenisation d'actifs africains", "Tokenisation of African assets"),
+      t("Identité numérique souveraine", "Sovereign digital identity"),
+      t("Smart contracts agriculture", "Smart contracts for agriculture"),
     ],
   },
   {
@@ -43,12 +45,12 @@ const zones = [
     subtitle: "ZONE",
     accent: "#00AC98", // green
     description:
-      "Face aux défis climatiques, l'Afrique possède les ressources pour devenir leader mondial des technologies vertes.",
+      t("Face aux défis climatiques, l'Afrique possède les ressources pour devenir leader mondial des technologies vertes.", "Facing climate challenges, Africa has the resources to become a world leader in green technology."),
     topics: [
-      "Solutions solaires et énergies propres",
-      "Mobilité électrique durable",
-      "AgriTech intelligente",
-      "Gestion de l'eau",
+      t("Solutions solaires et énergies propres", "Solar and clean energy solutions"),
+      t("Mobilité électrique durable", "Sustainable electric mobility"),
+      t("AgriTech intelligente", "Smart AgriTech"),
+      t("Gestion de l'eau", "Water management"),
     ],
   },
   {
@@ -57,8 +59,8 @@ const zones = [
     title: "IOT & QUANTUM",
     subtitle: "FUTURE LAB",
     accent: "#a78bfa", // violet
-    description: "Les technologies émergentes représentent le prochain saut quantique du développement africain.",
-    topics: ["Smart Cities connectées", "Computing quantique appliqué", "Infrastructure 5G/6G", "Métavers africain"],
+    description: t("Les technologies émergentes représentent le prochain saut quantique du développement africain.", "Emerging technologies are the next quantum leap in African development."),
+    topics: [t("Smart Cities connectées", "Connected smart cities"), t("Computing quantique appliqué", "Applied quantum computing"), t("Infrastructure 5G/6G", "5G/6G infrastructure"), t("Métavers africain", "African metaverse")],
   },
   {
     id: "women",
@@ -67,12 +69,12 @@ const zones = [
     subtitle: "AFRICA DISTRICT",
     accent: "#f472b6", // rose
     description:
-      "L'inclusion des femmes dans la tech n'est pas qu'une question d'équité : c'est un impératif économique.",
+      t("L'inclusion des femmes dans la tech n'est pas qu'une question d'équité : c'est un impératif économique.", "Including women in tech is not only a matter of fairness: it is an economic imperative."),
     topics: [
-      "Mentorship et formation ciblée",
-      "Accès au financement",
-      "Réseau femmes leaders tech",
-      "Initiatives de parité",
+      t("Mentorat et formation ciblée", "Mentoring and targeted training"),
+      t("Accès au financement", "Access to funding"),
+      t("Réseau femmes leaders tech", "Network of women tech leaders"),
+      t("Initiatives de parité", "Gender parity initiatives"),
     ],
   },
 ]
@@ -80,7 +82,10 @@ const zones = [
 const EASE = [0.22, 1, 0.36, 1] as const
 
 export function Zones() {
-  const [activeZone, setActiveZone] = useState(zones[0])
+  const { t } = useLang()
+  const zones = getZones(t)
+  const [activeId, setActiveId] = useState("ai")
+  const activeZone = zones.find((zone) => zone.id === activeId) ?? zones[0]
 
   return (
     <section id="zones" className="relative py-16 lg:py-24 bg-background">
@@ -91,19 +96,18 @@ export function Zones() {
           </span>
           <div className="flex flex-col">
             <div className="w-12 h-px bg-primary mb-2" />
-            <span className="font-mono text-sm lg:text-base tracking-[0.3em] text-primary">ZONES THÉMATIQUES</span>
+            <span className="font-mono text-sm lg:text-base tracking-[0.3em] text-primary">{t("ZONES THÉMATIQUES", "THEMATIC ZONES")}</span>
           </div>
         </Reveal>
 
         <Reveal delay={0.1}>
           <h2 className="text-3xl lg:text-7xl font-black text-foreground mb-4">
-            5 UNIVERS
+            {t("5 UNIVERS", "5 IMMERSIVE")}
             <br />
-            <span className="text-stroke text-primary">IMMERSIFS</span>
+            <span className="text-stroke text-primary">{t("IMMERSIFS", "WORLDS")}</span>
           </h2>
           <p className="text-base lg:text-lg text-muted-foreground max-w-2xl mb-10 lg:mb-16">
-            Chaque zone est conçue comme un écosystème complet avec conférences, démonstrations, ateliers pratiques et
-            networking.
+            {t("Chaque zone est conçue comme un écosystème complet avec conférences, démonstrations, ateliers pratiques et networking.", "Each zone is designed as a complete ecosystem with talks, demos, hands-on workshops and networking.")}
           </p>
         </Reveal>
 
@@ -114,12 +118,12 @@ export function Zones() {
             className="lg:col-span-7"
             items={zones.map((zone) => ({ id: zone.id, title: zone.title, imageUrl: `/zones/${zone.id}.jpg` }))}
             activeId={activeZone.id}
-            onSelect={(id) => setActiveZone(zones.find((zone) => zone.id === id) ?? zones[0])}
+            onSelect={setActiveId}
           />
 
           {/* Right: Active zone detail (animated on change) */}
           <div className="lg:col-span-5">
-            <div className="relative border border-border bg-background overflow-hidden min-h-[420px] lg:min-h-[540px]">
+            <div className="relative border border-border bg-background overflow-hidden lg:min-h-[540px]">
               <AnimatePresence mode="wait">
                 <motion.div
                   key={activeZone.id}

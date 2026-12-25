@@ -1,49 +1,31 @@
 "use client"
 
+import { useLang } from "@/lib/use-lang"
 import type React from "react"
 import { useState } from "react"
 import { Reveal } from "@/components/ui/reveal"
+import { FormError } from "@/components/form-error"
+import { useSubmit } from "@/lib/use-submit"
+
+const EMPTY = { name: "", email: "", company: "", interest: "", message: "" }
 
 export function Contact() {
-  const [formData, setFormData] = useState({
-    name: "",
-    email: "",
-    company: "",
-    interest: "",
-    message: "",
-  })
+  const { t } = useLang()
+  const [formData, setFormData] = useState(EMPTY)
   const [focused, setFocused] = useState<string | null>(null)
-  const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle")
-  const [errorMsg, setErrorMsg] = useState("")
+  const { status, submit } = useSubmit("/api/contact")
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    setStatus("loading")
-    setErrorMsg("")
-    try {
-      const res = await fetch("/api/contact", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formData),
-      })
-      if (!res.ok) {
-        const body = await res.json().catch(() => ({}))
-        throw new Error(body.error || "Une erreur est survenue. Réessaie.")
-      }
-      setStatus("success")
-      setFormData({ name: "", email: "", company: "", interest: "", message: "" })
-    } catch (err) {
-      setStatus("error")
-      setErrorMsg(err instanceof Error ? err.message : "Une erreur est survenue. Réessaie.")
-    }
+    if (await submit(formData)) setFormData(EMPTY)
   }
 
   const interests = [
-    { value: "partner", label: "Partenariat" },
+    { value: "partner", label: t("Partenariat", "Partnership") },
     { value: "speaker", label: "Speaker" },
-    { value: "exhibitor", label: "Exposant" },
-    { value: "visitor", label: "Visiteur" },
-    { value: "media", label: "Média" },
+    { value: "exhibitor", label: t("Exposant", "Exhibitor") },
+    { value: "visitor", label: t("Visiteur", "Visitor") },
+    { value: "media", label: t("Média", "Media") },
   ]
 
   return (
@@ -60,14 +42,13 @@ export function Contact() {
           {/* Left side - CTA */}
           <div>
             <h2 className="text-3xl lg:text-7xl font-black text-foreground mb-4">
-              REJOIGNEZ LE
+              {t("REJOIGNEZ LE", "JOIN THE")}
               <br />
-              <span className="text-stroke text-primary">MOUVEMENT</span>
+              <span className="text-stroke text-primary">{t("MOUVEMENT", "MOVEMENT")}</span>
             </h2>
 
             <p className="text-base lg:text-lg text-muted-foreground mb-8 max-w-md">
-              NODE 51 n'est pas qu'un événement : c'est le catalyseur d'une transformation historique. Écrivons ensemble
-              une page de l'histoire de l'innovation africaine.
+              {t("NODE 51 n'est pas qu'un événement : c'est le catalyseur d'une transformation historique. Écrivons ensemble une page de l'histoire de l'innovation africaine.", "NODE 51 is more than an event: it is the catalyst for a historic transformation. Let's write a page of African innovation history together.")}
             </p>
 
             {/* Contact info */}
@@ -89,7 +70,7 @@ export function Contact() {
                   </span>
                 </div>
                 <div>
-                  <span className="font-mono text-[10px] tracking-widest text-muted-foreground">SITE WEB</span>
+                  <span className="font-mono text-[10px] tracking-widest text-muted-foreground">{t("SITE WEB", "WEBSITE")}</span>
                   <p className="text-foreground font-medium text-sm lg:text-base">www.node51.io</p>
                 </div>
               </div>
@@ -101,18 +82,18 @@ export function Contact() {
                   </span>
                 </div>
                 <div>
-                  <span className="font-mono text-[10px] tracking-widest text-muted-foreground">TÉLÉPHONE</span>
+                  <span className="font-mono text-[10px] tracking-widest text-muted-foreground">{t("TÉLÉPHONE", "PHONE")}</span>
                   <a
                     href="tel:+33783821150"
                     className="block text-foreground font-medium text-sm lg:text-base hover:text-primary transition-colors"
                   >
-                    France : +33 7 83 82 11 50
+                    {t("France : +33 7 83 82 11 50", "France: +33 7 83 82 11 50")}
                   </a>
                   <a
                     href="tel:+221772880336"
                     className="block text-foreground font-medium text-sm lg:text-base hover:text-primary transition-colors"
                   >
-                    Sénégal : +221 77 2 88 03 36
+                    {t("Sénégal : +221 77 288 03 36", "Senegal: +221 77 288 03 36")}
                   </a>
                 </div>
               </div>
@@ -124,9 +105,9 @@ export function Contact() {
                   </span>
                 </div>
                 <div>
-                  <span className="font-mono text-[10px] tracking-widest text-muted-foreground">LIEU</span>
-                  <p className="text-foreground font-medium text-sm lg:text-base">Dakar, Sénégal</p>
-                  <p className="text-sm text-muted-foreground">06 Avril 2027</p>
+                  <span className="font-mono text-[10px] tracking-widest text-muted-foreground">{t("LIEU", "VENUE")}</span>
+                  <p className="text-foreground font-medium text-sm lg:text-base">{t("Dakar, Sénégal", "Dakar, Senegal")}</p>
+                  <p className="text-sm text-muted-foreground">{t("6 avril 2027", "6 April 2027")}</p>
                 </div>
               </div>
             </div>
@@ -141,15 +122,17 @@ export function Contact() {
                 <div className="grid sm:grid-cols-2 gap-5">
                   <div className="relative">
                     <label
+                      htmlFor="contact-name"
                       className={`absolute left-0 transition-all font-mono text-xs tracking-widest ${
                         focused === "name" || formData.name ? "-top-5 text-primary" : "top-3 text-muted-foreground"
                       }`}
                     >
-                      NOM
+                      {t("NOM", "NAME")}
                     </label>
                     <input
                       type="text"
                       required
+                      id="contact-name"
                       value={formData.name}
                       onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                       onFocus={() => setFocused("name")}
@@ -160,6 +143,7 @@ export function Contact() {
 
                   <div className="relative">
                     <label
+                      htmlFor="contact-email"
                       className={`absolute left-0 transition-all font-mono text-xs tracking-widest ${
                         focused === "email" || formData.email ? "-top-5 text-primary" : "top-3 text-muted-foreground"
                       }`}
@@ -169,6 +153,7 @@ export function Contact() {
                     <input
                       type="email"
                       required
+                      id="contact-email"
                       value={formData.email}
                       onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                       onFocus={() => setFocused("email")}
@@ -181,14 +166,16 @@ export function Contact() {
                 {/* Company */}
                 <div className="relative">
                   <label
+                    htmlFor="contact-company"
                     className={`absolute left-0 transition-all font-mono text-xs tracking-widest ${
                       focused === "company" || formData.company ? "-top-5 text-primary" : "top-3 text-muted-foreground"
                     }`}
                   >
-                    ENTREPRISE
+                    {t("ENTREPRISE", "COMPANY")}
                   </label>
                   <input
                     type="text"
+                    id="contact-company"
                     value={formData.company}
                     onChange={(e) => setFormData({ ...formData, company: e.target.value })}
                     onFocus={() => setFocused("company")}
@@ -200,13 +187,14 @@ export function Contact() {
                 {/* Interest selector */}
                 <div>
                   <span className="font-mono text-xs tracking-widest text-muted-foreground mb-3 block">
-                    JE SUIS INTÉRESSÉ PAR
+                    {t("SUJET", "SUBJECT")}
                   </span>
                   <div className="flex flex-wrap gap-2">
                     {interests.map((interest) => (
                       <button
                         key={interest.value}
                         type="button"
+                        aria-pressed={formData.interest === interest.value}
                         onClick={() => setFormData({ ...formData, interest: interest.value })}
                         className={`px-4 py-2 text-sm transition-colors ${
                           formData.interest === interest.value
@@ -223,6 +211,7 @@ export function Contact() {
                 {/* Message */}
                 <div className="relative">
                   <label
+                    htmlFor="contact-message"
                     className={`absolute left-0 transition-all font-mono text-xs tracking-widest ${
                       focused === "message" || formData.message ? "-top-5 text-primary" : "top-3 text-muted-foreground"
                     }`}
@@ -231,6 +220,7 @@ export function Contact() {
                   </label>
                   <textarea
                     rows={3}
+                    id="contact-message"
                     value={formData.message}
                     onChange={(e) => setFormData({ ...formData, message: e.target.value })}
                     onFocus={() => setFocused("message")}
@@ -245,21 +235,17 @@ export function Contact() {
                   disabled={status === "loading"}
                   className="w-full bg-primary text-primary-foreground py-3 lg:py-4 font-mono text-sm tracking-wider hover:bg-primary/90 transition-colors flex items-center justify-center gap-3 group disabled:opacity-60 disabled:cursor-not-allowed"
                 >
-                  {status === "loading" ? "ENVOI…" : "ENVOYER"}
+                  {status === "loading" ? t("ENVOI…", "SENDING…") : t("ENVOYER", "SEND")}
                   {status !== "loading" && <span className="group-hover:translate-x-1 transition-transform">→</span>}
                 </button>
 
                 {/* Status message */}
                 {status === "success" && (
                   <p className="font-mono text-sm text-primary" role="status">
-                    ✓ Message envoyé. Nous te répondrons rapidement.
+                    {t("✓ Message envoyé. Nous vous répondrons rapidement.", "✓ Message sent. We will get back to you shortly.")}
                   </p>
                 )}
-                {status === "error" && (
-                  <p className="font-mono text-sm text-destructive" role="alert">
-                    {errorMsg}
-                  </p>
-                )}
+                {status === "error" && <FormError />}
               </div>
             </form>
           </div>

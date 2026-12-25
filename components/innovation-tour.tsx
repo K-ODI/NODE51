@@ -1,76 +1,35 @@
 "use client"
 
+import { useLang } from "@/lib/use-lang"
 import { useState } from "react"
 import { motion } from "framer-motion"
 import { Reveal } from "@/components/ui/reveal"
-import { HackathonModal, HACKATHON_OPTIONS } from "@/components/hackathon-modal"
+import { HackathonModal } from "@/components/hackathon-modal"
+import { getStages } from "@/lib/hackathons"
+import type { T } from "@/lib/i18n"
 
 const EASE = [0.22, 1, 0.36, 1] as const
 
-const tracks = [
+const getTracks = (t: T) => [
   {
     title: "AI FOR AFRICA",
-    desc: "Solutions IA adaptées aux réalités africaines.",
-    topics: ["Apprentissage automatique", "Éthique de l'IA", "IA générative africaine"],
+    desc: t("Solutions IA adaptées aux réalités africaines.", "AI solutions suited to African realities."),
+    topics: [t("Apprentissage automatique", "Machine learning"), t("Éthique de l'IA", "AI ethics"), t("IA générative africaine", "African generative AI")],
   },
   {
     title: "BLOCKCHAIN FOR AFRICA",
-    desc: "Outils d'inclusion financière pour les populations non bancarisées.",
-    topics: ["DeFi", "Identité financière", "Traçabilité"],
+    desc: t("Outils d'inclusion financière pour les populations non bancarisées.", "Financial inclusion tools for unbanked populations."),
+    topics: ["DeFi", t("Identité financière", "Financial identity"), t("Traçabilité", "Traceability")],
   },
   {
     title: "TECH FOR GOOD",
-    desc: "Innovation pour un développement durable.",
-    topics: ["AgriTech", "Énergies renouvelables", "Mobilité durable"],
-  },
-]
-
-// Une photo par étape, dans l'ordre du calendrier : public/hackathons/<nom>.jpg
-const PHOTOS = ["dakar", "kaolack", "maroc", "benin", "cote-divoire", "belgique", "suisse", "finale"]
-
-const calendar = [
-  {
-    date: "26 Oct. 2026",
-    place: "Dakar, Sénégal",
-    venue: "Africa Outsourcing — Cité Keur Gorgui",
-    format: "Présentiel",
-    themes: "IA for Africa · Blockchain for Africa · Tech for Good",
-  },
-  {
-    date: "28 Oct. 2026",
-    place: "Kaolack, Sénégal",
-    venue: "Mairie de Kaolack",
-    format: "Présentiel",
-    themes: "IA & Agriculture · IA & Santé · Tech for Good",
-  },
-  { date: "Nov. 2026", place: "Maroc", venue: null, format: "En ligne", themes: "IA & Mobilité · Smart City africaine · GreenTech" },
-  { date: "Nov. 2026", place: "Bénin", venue: null, format: "En ligne", themes: "IA & Éducation · Blockchain · Tech for Good" },
-  {
-    date: "Déc. 2026",
-    place: "Côte d'Ivoire",
-    venue: null,
-    format: "En ligne",
-    themes: "IA & Fintech · Inclusion financière · Women in Tech",
-  },
-  {
-    date: "Déc. 2026",
-    place: "Belgique",
-    venue: null,
-    format: "En ligne",
-    themes: "IA & Données · Éthique de l'IA · Souveraineté numérique",
-  },
-  { date: "Jan. 2027", place: "Suisse", venue: null, format: "En ligne", themes: "Blockchain & DeFi · IA & Finance · Smart contracts" },
-  {
-    date: "06 Avr. 2027",
-    place: "Dakar, Sénégal",
-    venue: "Grande Finale",
-    format: "Finale",
-    themes: "Toutes thématiques · Équipes qualifiées · Prix internationaux",
-    finale: true,
+    desc: t("Innovation pour un développement durable.", "Innovation for sustainable development."),
+    topics: ["AgriTech", t("Énergies renouvelables", "Renewable energy"), t("Mobilité durable", "Sustainable mobility")],
   },
 ]
 
 export function InnovationTour() {
+  const { t } = useLang()
   const [openHackathon, setOpenHackathon] = useState<string | null>(null)
 
   return (
@@ -90,17 +49,16 @@ export function InnovationTour() {
         {/* Heading + intro */}
         <Reveal delay={0.1}>
           <h2 className="text-3xl lg:text-7xl font-black text-foreground mb-6">
-            UN CYCLE DE HACKATHONS
+            {t("UN CYCLE DE HACKATHONS", "A SERIES OF INTERNATIONAL")}
             <br />
-            <span className="text-stroke text-primary">INTERNATIONAUX</span>
+            <span className="text-stroke text-primary">{t("INTERNATIONAUX", "HACKATHONS")}</span>
           </h2>
           <div className="max-w-3xl space-y-4 text-base lg:text-lg text-muted-foreground leading-relaxed">
             <p>
-              En amont du sommet, NODE51 déploie un cycle de hackathons internationaux réunissant développeurs,
-              designers et entrepreneurs autour de défis tech africains concrets.
+              {t("En amont du sommet, NODE51 déploie un cycle de hackathons internationaux réunissant développeurs, designers et entrepreneurs autour de défis tech africains concrets.", "Ahead of the summit, NODE51 is running a series of international hackathons bringing developers, designers and entrepreneurs together around real African tech challenges.")}
             </p>
             <p>
-              Les équipes lauréates de chaque édition se qualifient pour la grande finale lors du Sommet NODE51 à Dakar.
+              {t("Les équipes lauréates de chaque édition se qualifient pour la grande finale lors du Sommet NODE51 à Dakar.", "The winning teams from each edition qualify for the grand final at the NODE51 Summit in Dakar.")}
             </p>
           </div>
         </Reveal>
@@ -109,10 +67,10 @@ export function InnovationTour() {
         <div className="mt-12 lg:mt-20">
           <div className="flex items-center gap-4 mb-6">
             <div className="w-8 h-px bg-primary" />
-            <span className="font-mono text-xs lg:text-sm tracking-[0.3em] text-muted-foreground">LES 3 TRACKS</span>
+            <span className="font-mono text-xs lg:text-sm tracking-[0.3em] text-muted-foreground">{t("LES 3 THÉMATIQUES", "THE 3 TRACKS")}</span>
           </div>
-          <div className="grid md:grid-cols-3 gap-px bg-border">
-            {tracks.map((track, i) => (
+          <div className="snap-row grid md:grid-cols-3 gap-px md:bg-border">
+            {getTracks(t).map((track, i) => (
               <motion.div
                 key={track.title}
                 initial={{ opacity: 0, y: 24 }}
@@ -144,27 +102,27 @@ export function InnovationTour() {
           <div className="flex items-center gap-4 mb-6">
             <div className="w-8 h-px bg-primary" />
             <span className="font-mono text-xs lg:text-sm tracking-[0.3em] text-muted-foreground">
-              CALENDRIER 2026 – 2027
+              {t("CALENDRIER 2026 – 2027", "2026 – 2027 CALENDAR")}
             </span>
           </div>
 
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            {calendar.map((row, i) => (
+          <div className="snap-row grid md:grid-cols-2 lg:grid-cols-4 gap-5">
+            {getStages(t).map((row, i) => (
               <motion.article
-                key={i}
+                key={row.id}
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, margin: "0px 0px -8% 0px" }}
                 transition={{ duration: 0.45, ease: EASE, delay: (i % 3) * 0.08 }}
                 className={`group flex flex-col rounded-2xl overflow-hidden border transition-colors ${
-                  row.finale ? "border-primary/50 bg-primary/[0.06]" : "border-border bg-card/40 hover:border-primary/40"
+                  row.status === "final" ? "border-primary/50 bg-primary/[0.06]" : "border-border bg-card/40 hover:border-primary/40"
                 }`}
               >
                 {/* Visuel */}
                 <div className="relative h-44 lg:h-48 overflow-hidden">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    src={`/hackathons/${PHOTOS[i]}.jpg`}
+                    src={`/hackathons/${row.id}.jpg`}
                     alt={`Hackathon NODE51 — ${row.place}`}
                     loading="lazy"
                     className="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
@@ -172,12 +130,12 @@ export function InnovationTour() {
                   <div className="absolute inset-0 bg-gradient-to-t from-background via-background/30 to-transparent" />
                   <span
                     className={`absolute top-3 left-3 font-mono text-[10px] tracking-widest px-2.5 py-1 rounded-full ${
-                      row.finale
+                      row.status === "final"
                         ? "bg-primary text-primary-foreground"
                         : "bg-background/70 backdrop-blur-sm text-foreground border border-white/10"
                     }`}
                   >
-                    {row.finale ? "GRANDE FINALE" : row.format}
+                    {row.format}
                   </span>
                   <span className="absolute bottom-3 left-3 font-mono text-xs font-bold text-primary bg-background/70 backdrop-blur-sm px-2.5 py-1 rounded-full border border-white/10">
                     {row.date}
@@ -187,17 +145,26 @@ export function InnovationTour() {
                 {/* Contenu */}
                 <div className="flex flex-col flex-1 p-5">
                   <h4 className="text-lg font-black text-foreground">{row.place}</h4>
-                  {row.venue && !row.finale && (
+                  {row.venue && (
                     <p className="text-xs text-muted-foreground mt-0.5">{row.venue}</p>
                   )}
                   <p className="text-sm text-muted-foreground mt-3 mb-5 leading-relaxed">{row.themes}</p>
-                  {!row.finale && (
+                  {row.status === "done" && (
+                    <p className="mt-auto py-2.5 font-mono text-xs tracking-widest text-muted-foreground">
+                      ✓ {t("TERMINÉ", "COMPLETED")}
+                    </p>
+                  )}
+                  {(row.status === "open" || row.status === "tbc") && (
                     <button
                       type="button"
-                      onClick={() => setOpenHackathon(HACKATHON_OPTIONS[i])}
-                      className="group/btn mt-auto inline-flex items-center justify-center gap-2 w-full font-mono text-xs tracking-widest rounded-lg py-2.5 bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
+                      onClick={() => setOpenHackathon(row.id)}
+                      className={`group/btn mt-auto inline-flex items-center justify-center gap-2 w-full font-mono text-xs tracking-widest rounded-lg py-3 transition-colors ${
+                        row.status === "open"
+                          ? "bg-primary text-primary-foreground hover:bg-primary/90"
+                          : "border border-primary/50 text-primary hover:bg-primary/10"
+                      }`}
                     >
-                      S'INSCRIRE
+                      {row.status === "open" ? t("S'INSCRIRE", "SIGN UP") : t("ME PRÉVENIR", "NOTIFY ME")}
                       <span className="transition-transform group-hover/btn:translate-x-1">→</span>
                     </button>
                   )}
@@ -208,7 +175,7 @@ export function InnovationTour() {
         </div>
       </div>
 
-      <HackathonModal hackathon={openHackathon} onClose={() => setOpenHackathon(null)} />
+      <HackathonModal stageId={openHackathon} onClose={() => setOpenHackathon(null)} />
     </section>
   )
 }

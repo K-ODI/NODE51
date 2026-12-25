@@ -2,70 +2,84 @@
 
 import { useState, useEffect } from "react"
 import Link from "next/link"
-import { usePathname } from "next/navigation"
+import { useLang } from "@/lib/use-lang"
+
+function Logo({ onClick }: { onClick?: () => void }) {
+  const { t, href } = useLang()
+  return (
+    <Link href={href("/")} onClick={onClick} className="flex items-center group" aria-label={t("NODE 51 — Accueil", "NODE 51 — Home")}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/node51-logo.png" alt="NODE 51" className="h-14 lg:h-16 w-auto group-hover:opacity-90 transition-opacity" />
+    </Link>
+  )
+}
+
+function LangSwitch() {
+  const { lang, other } = useLang()
+  return (
+    <Link
+      href={other}
+      hrefLang={lang === "en" ? "fr" : "en"}
+      lang={lang === "en" ? "fr" : "en"}
+      aria-label={lang === "en" ? "Passer le site en français" : "Switch to English"}
+      className="inline-flex h-11 min-w-11 items-center justify-center gap-1 px-2 font-mono text-xs tracking-wider text-foreground/60 hover:text-foreground transition-colors"
+    >
+      <span className={lang === "fr" ? "text-foreground font-bold" : ""}>FR</span>/
+      <span className={lang === "en" ? "text-foreground font-bold" : ""}>EN</span>
+    </Link>
+  )
+}
 
 export function Navigation() {
+  const { t, href } = useLang()
   const [isOpen, setIsOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
   const [infoOpen, setInfoOpen] = useState(false)
-  const pathname = usePathname()
-  const isHome = pathname === "/"
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 50)
-    window.addEventListener("scroll", handleScroll)
+    handleScroll()
+    window.addEventListener("scroll", handleScroll, { passive: true })
     return () => window.removeEventListener("scroll", handleScroll)
   }, [])
 
   useEffect(() => {
-    if (isOpen) {
-      document.body.style.overflow = "hidden"
-    } else {
-      document.body.style.overflow = ""
-    }
+    document.body.style.overflow = isOpen ? "hidden" : ""
     return () => {
       document.body.style.overflow = ""
     }
   }, [isOpen])
 
   const mainLinks = [
-    { href: isHome ? "#vision" : "/#vision", label: "VISION" },
-    { href: isHome ? "#zones" : "/#zones", label: "ZONES" },
-    { href: isHome ? "#formats" : "/#formats", label: "FORMATS" },
-    { href: isHome ? "#partenaires" : "/#partenaires", label: "PARTENAIRES" },
+    { href: href("/#vision"), label: "VISION" },
+    { href: href("/#zones"), label: "ZONES" },
+    { href: href("/#innovation-tour"), label: "HACKATHONS" },
+    { href: href("/#partenaires"), label: t("PARTENAIRES", "PARTNERS") },
   ]
 
   const infoLinks = [
-    { href: "/programme", label: "PROGRAMME" },
-    { href: "/speakers", label: "SPEAKERS" },
-    { href: "/presse", label: "PRESSE" },
-    { href: "/faq", label: "FAQ" },
-    { href: "/accessibilite", label: "ACCESSIBILITÉ" },
+    { href: href("/programme"), label: "PROGRAMME" },
+    { href: href("/speakers"), label: "SPEAKERS" },
+    { href: href("/presse"), label: t("PRESSE", "PRESS") },
+    { href: href("/faq"), label: "FAQ" },
+    { href: href("/accessibilite"), label: t("ACCÈS & ACCESSIBILITÉ", "VENUE & ACCESSIBILITY") },
   ]
+
+  const link =
+    "px-4 py-2 text-xs font-mono tracking-wider text-foreground/85 hover:text-foreground hover:bg-secondary transition-all"
 
   return (
     <>
       <nav
-        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${scrolled || isOpen ? "bg-background/95 backdrop-blur-sm" : "bg-transparent"}`}
+        className={`fixed top-0 left-0 right-0 z-50 transition-colors duration-500 ${scrolled || isOpen ? "bg-background/95 backdrop-blur-sm" : "bg-gradient-to-b from-black/80 via-black/50 to-transparent"}`}
       >
         <div className="flex items-center justify-between px-6 lg:px-12 h-20">
-          <Link href="/" className="flex items-center group" aria-label="NODE 51 — Accueil">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/node51-logo.png"
-              alt="NODE 51"
-              className="h-14 lg:h-16 w-auto group-hover:opacity-90 transition-opacity"
-            />
-          </Link>
+          <Logo />
 
           <div className="hidden lg:flex items-center gap-1">
-            {mainLinks.map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                className="px-4 py-2 text-xs font-mono tracking-wider text-muted-foreground hover:text-foreground hover:bg-secondary transition-all"
-              >
-                {link.label}
+            {mainLinks.map((l) => (
+              <Link key={l.href} href={l.href} className={link}>
+                {l.label}
               </Link>
             ))}
 
@@ -78,12 +92,12 @@ export function Navigation() {
               }}
             >
               <button
-                className="px-4 py-2 text-xs font-mono tracking-wider text-muted-foreground hover:text-foreground hover:bg-secondary transition-all flex items-center gap-2"
+                className={`${link} flex items-center gap-2`}
                 onClick={() => setInfoOpen((v) => !v)}
                 aria-expanded={infoOpen}
                 aria-haspopup="true"
               >
-                INFOS
+                {t("INFOS", "INFO")}
                 <svg
                   className={`w-3 h-3 transition-transform ${infoOpen ? "rotate-180" : ""}`}
                   fill="none"
@@ -96,99 +110,84 @@ export function Navigation() {
               </button>
 
               {infoOpen && (
-                <div className="absolute top-full left-0 mt-0 bg-card border border-border min-w-[180px]">
-                  {infoLinks.map((link) => (
-                    <Link
-                      key={link.href}
-                      href={link.href}
-                      className="block px-4 py-3 text-xs font-mono tracking-wider text-muted-foreground hover:text-foreground hover:bg-secondary transition-all border-b border-border last:border-b-0"
-                    >
-                      {link.label}
+                <div className="absolute top-full left-0 bg-card border border-border min-w-[220px]">
+                  {infoLinks.map((l) => (
+                    <Link key={l.href} href={l.href} className={`block py-3 border-b border-border last:border-b-0 ${link}`}>
+                      {l.label}
                     </Link>
                   ))}
                 </div>
               )}
             </div>
 
+            <LangSwitch />
             <Link
-              href={isHome ? "#partenaires" : "/#partenaires"}
-              className="ml-4 px-6 py-3 bg-primary text-primary-foreground text-xs font-mono tracking-wider hover:bg-primary/90 hover:-translate-y-0.5 hover:shadow-[0_6px_20px_rgba(0,172,152,0.35)] active:translate-y-0 transition-all duration-300"
+              href={href("/participer")}
+              className="ml-2 px-6 py-3 bg-primary text-primary-foreground text-xs font-mono font-bold tracking-wider hover:bg-primary/90 transition-colors"
             >
-              DEVENIR PARTENAIRE
+              {t("ME PRÉINSCRIRE", "PRE-REGISTER")}
             </Link>
           </div>
 
-          <button
-            className="lg:hidden w-12 h-12 flex flex-col items-center justify-center gap-1.5 group relative z-[60]"
-            onClick={() => setIsOpen(!isOpen)}
-            aria-label={isOpen ? "Fermer le menu" : "Ouvrir le menu"}
-          >
-            <span className={`w-6 h-0.5 bg-foreground transition-all ${isOpen ? "rotate-45 translate-y-2" : ""}`} />
-            <span className={`w-6 h-0.5 bg-foreground transition-all ${isOpen ? "opacity-0" : ""}`} />
-            <span className={`w-6 h-0.5 bg-foreground transition-all ${isOpen ? "-rotate-45 -translate-y-2" : ""}`} />
-          </button>
+          <div className="flex items-center gap-1 lg:hidden">
+            <LangSwitch />
+            <button
+              className="w-12 h-12 flex flex-col items-center justify-center gap-1.5"
+              onClick={() => setIsOpen(true)}
+              aria-label={t("Ouvrir le menu", "Open menu")}
+              aria-expanded={isOpen}
+            >
+              <span className="w-6 h-0.5 bg-foreground" />
+              <span className="w-6 h-0.5 bg-foreground" />
+              <span className="w-6 h-0.5 bg-foreground" />
+            </button>
+          </div>
         </div>
       </nav>
 
       {isOpen && (
-        <div className="lg:hidden fixed inset-0 top-0 bg-background z-[55] overflow-y-auto">
+        <div className="lg:hidden fixed inset-0 bg-background z-[55] overflow-y-auto">
           <div className="flex items-center justify-between px-6 h-20 border-b border-border">
-            <Link href="/" onClick={() => setIsOpen(false)} className="flex items-center" aria-label="NODE 51 — Accueil">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/node51-logo.png" alt="NODE 51" className="h-14 w-auto" />
-            </Link>
-
+            <Logo onClick={() => setIsOpen(false)} />
             <button
               className="w-12 h-12 flex items-center justify-center"
               onClick={() => setIsOpen(false)}
-              aria-label="Fermer le menu"
+              aria-label={t("Fermer le menu", "Close menu")}
             >
-              <svg
-                className="w-8 h-8 text-foreground"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-                strokeWidth={2}
-              >
+              <svg className="w-8 h-8 text-foreground" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="square" d="M6 6l12 12M6 18L18 6" />
               </svg>
             </button>
           </div>
 
-          <div className="flex flex-col p-6 gap-2">
-            {mainLinks.map((link, i) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                onClick={() => setIsOpen(false)}
-                className="py-4 border-b border-border text-2xl font-black tracking-tight text-foreground hover:text-primary transition-colors flex items-center justify-between group"
-              >
-                {link.label}
-                <span className="text-xs font-mono text-muted-foreground">0{i + 1}</span>
-              </Link>
-            ))}
-
-            <div className="py-4 border-b border-border">
-              <span className="text-sm font-mono text-primary tracking-widest">INFORMATIONS</span>
-            </div>
-            {infoLinks.map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                onClick={() => setIsOpen(false)}
-                className="py-3 pl-4 border-b border-border text-lg font-bold tracking-tight text-muted-foreground hover:text-foreground transition-colors"
-              >
-                {link.label}
-              </Link>
-            ))}
-
+          <div className="flex flex-col p-6">
             <Link
-              href={isHome ? "#partenaires" : "/#partenaires"}
+              href={href("/participer")}
               onClick={() => setIsOpen(false)}
-              className="mt-8 py-4 bg-primary text-primary-foreground text-center font-mono text-sm tracking-wider"
+              className="mb-4 py-4 bg-primary text-primary-foreground text-center font-mono font-bold text-sm tracking-wider"
             >
-              DEVENIR PARTENAIRE
+              {t("ME PRÉINSCRIRE", "PRE-REGISTER")}
             </Link>
+            {mainLinks.map((l) => (
+              <Link
+                key={l.href}
+                href={l.href}
+                onClick={() => setIsOpen(false)}
+                className="py-4 border-b border-border text-2xl font-black tracking-tight text-foreground hover:text-primary transition-colors"
+              >
+                {l.label}
+              </Link>
+            ))}
+            {infoLinks.map((l) => (
+              <Link
+                key={l.href}
+                href={l.href}
+                onClick={() => setIsOpen(false)}
+                className="py-3 border-b border-border text-base font-bold tracking-tight text-muted-foreground hover:text-foreground transition-colors"
+              >
+                {l.label}
+              </Link>
+            ))}
           </div>
         </div>
       )}

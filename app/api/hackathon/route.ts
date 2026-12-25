@@ -47,8 +47,16 @@ export async function POST(req: Request) {
   })
 
   if (dbError) {
+    // Table absente ou indisponible : l'inscription est conservée dans les contacts (l'admin la range dans Hackathon).
     console.error("[hackathon] Supabase insert error:", dbError.message)
-    return NextResponse.json({ error: "Erreur lors de l'enregistrement." }, { status: 500 })
+    const { error } = await supabase.from("contact_submissions").insert({
+      name: data.name,
+      email: data.email,
+      company: data.team_name || null,
+      interest: `Hackathon · ${data.hackathon}`,
+      message: [data.profile, data.message].filter(Boolean).join("\n") || null,
+    })
+    if (error) return NextResponse.json({ error: "Erreur lors de l'enregistrement." }, { status: 500 })
   }
 
   // Notification interne (best-effort)

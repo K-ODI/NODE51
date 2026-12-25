@@ -1,33 +1,18 @@
 "use client"
 
+import { useLang } from "@/lib/use-lang"
 import { useState } from "react"
+import { FormError } from "@/components/form-error"
+import { useSubmit } from "@/lib/use-submit"
 
 export function NewsletterForm() {
   const [email, setEmail] = useState("")
-  const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle")
-  const [message, setMessage] = useState("")
+  const { t } = useLang()
+  const { status, submit } = useSubmit("/api/newsletter")
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    setStatus("loading")
-    setMessage("")
-    try {
-      const res = await fetch("/api/newsletter", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, source: "footer" }),
-      })
-      if (!res.ok) {
-        const body = await res.json().catch(() => ({}))
-        throw new Error(body.error || "Une erreur est survenue.")
-      }
-      setStatus("success")
-      setMessage("✓ Merci, tu es inscrit·e.")
-      setEmail("")
-    } catch (err) {
-      setStatus("error")
-      setMessage(err instanceof Error ? err.message : "Une erreur est survenue.")
-    }
+    if (await submit({ email, source: "footer" })) setEmail("")
   }
 
   return (
@@ -39,27 +24,25 @@ export function NewsletterForm() {
           required
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          placeholder="ton@email.com"
-          aria-label="Adresse email"
+          placeholder={t("vous@email.com", "you@email.com")}
+          aria-label={t("Adresse email", "Email address")}
           className="flex-1 min-w-0 bg-transparent py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none"
         />
         <button
           type="submit"
           disabled={status === "loading"}
-          aria-label="S'inscrire à la newsletter"
+          aria-label={t("S'inscrire à la newsletter", "Subscribe to the newsletter")}
           className="ml-2 shrink-0 font-mono text-xs tracking-wider text-primary hover:text-foreground transition-colors disabled:opacity-60"
         >
-          {status === "loading" ? "…" : "S'INSCRIRE →"}
+          {status === "loading" ? "…" : t("S'INSCRIRE →", "SUBSCRIBE →")}
         </button>
       </form>
-      {message && (
-        <p
-          className={`mt-2 font-mono text-xs ${status === "error" ? "text-destructive" : "text-primary"}`}
-          role={status === "error" ? "alert" : "status"}
-        >
-          {message}
+      {status === "success" && (
+        <p className="mt-2 font-mono text-xs text-primary" role="status">
+          {t("✓ Merci, votre inscription est enregistrée.", "✓ Thank you, you are subscribed.")}
         </p>
       )}
+      {status === "error" && <FormError />}
     </div>
   )
 }

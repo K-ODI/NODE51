@@ -1,3 +1,6 @@
+"use client"
+
+import { useLang } from "@/lib/use-lang"
 import Link from "next/link"
 
 interface PageHeaderProps {
@@ -7,6 +10,7 @@ interface PageHeaderProps {
 }
 
 export function PageHeader({ title, subtitle, breadcrumb }: PageHeaderProps) {
+  const { href } = useLang()
   return (
     <section className="relative pt-32 pb-16 lg:pb-24 overflow-hidden">
       <div className="absolute inset-0 grain pointer-events-none" />
@@ -18,7 +22,7 @@ export function PageHeader({ title, subtitle, breadcrumb }: PageHeaderProps) {
 
       <div className="relative z-10 px-6 lg:px-12">
         <div className="flex items-center gap-3 mb-8">
-          <Link href="/" className="font-mono text-xs text-muted-foreground hover:text-primary transition-colors">
+          <Link href={href("/")} className="font-mono text-xs text-muted-foreground hover:text-primary transition-colors">
             NODE 51
           </Link>
           <span className="text-muted-foreground">/</span>
