@@ -38,7 +38,7 @@ export function LegalView({ lang }: { lang: Lang }) {
             <p>
               {t("Le site node51.io est édité par ", "The node51.io website is published by ")}
               {strong("NODE51 LIMITED")}
-              {t(", société immatriculée au Royaume-Uni.", ", a company registered in the United Kingdom.")}
+              {t(", société immatriculée en Angleterre et au pays de Galles sous le numéro 17480463.", ", a company registered in England and Wales under number 17480463.")}
             </p>
             <p>
               {t("Adresse : ", "Address: ")}

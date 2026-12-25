@@ -73,7 +73,7 @@ export function FaqView({ lang }: { lang: Lang }) {
         },
         {
           q: t("Proposez-vous des partenariats médias ?", "Do you offer media partnerships?"),
-          a: t("Oui, nous recherchons des partenaires médias africains et internationaux. Contactez press@node51.io pour discuter des opportunités de collaboration.", "Yes, we are looking for African and international media partners. Contact press@node51.io to discuss working together."),
+          a: t("Oui, nous recherchons des partenaires médias africains et internationaux. Contactez contact@node51.io pour discuter des opportunités de collaboration.", "Yes, we are looking for African and international media partners. Contact contact@node51.io to discuss working together."),
         },
         {
           q: t("Quels sont les avantages des partenaires ?", "What do partners get?"),
