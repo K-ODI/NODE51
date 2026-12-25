@@ -1,18 +1,10 @@
 "use server"
 
 import { revalidatePath } from "next/cache"
-import { cookies } from "next/headers"
-import { redirect } from "next/navigation"
-import { getSupabaseAdmin } from "@/lib/supabase-admin"
-import { hashPassword, verifySession } from "@/lib/admin-auth"
+import { hashPassword } from "@/lib/admin-auth"
+import { adminDb } from "@/lib/require-admin"
 
 const s = (fd: FormData, k: string) => String(fd.get(k) ?? "").trim()
-
-/** Seul accès à la base pour les actions ci-dessous : session admin exigée, en plus de proxy.ts. */
-async function adminDb() {
-  if (!(await verifySession((await cookies()).get("admin_session")?.value))) redirect("/admin/login")
-  return getSupabaseAdmin()
-}
 
 function refresh(...paths: string[]) {
   for (const p of paths) revalidatePath(p)

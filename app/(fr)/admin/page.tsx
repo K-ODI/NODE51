@@ -1,7 +1,4 @@
-import { cookies } from "next/headers"
-import { redirect } from "next/navigation"
-import { verifySession } from "@/lib/admin-auth"
-import { getSupabaseAdmin } from "@/lib/supabase-admin"
+import { adminDb } from "@/lib/require-admin"
 import { AdminDashboard, type AdminData } from "@/components/admin/admin-dashboard"
 
 export const dynamic = "force-dynamic"
@@ -9,7 +6,7 @@ export const dynamic = "force-dynamic"
 type Row = Record<string, string | null>
 
 /** Toutes les lignes d'une table de formulaires (Supabase en renvoie 1 000 au plus par requête). */
-async function allRows(db: NonNullable<ReturnType<typeof getSupabaseAdmin>>, table: string): Promise<Row[]> {
+async function allRows(db: NonNullable<Awaited<ReturnType<typeof adminDb>>>, table: string): Promise<Row[]> {
   const rows: Row[] = []
   for (;;) {
     const { data, error } = await db
@@ -27,8 +24,7 @@ async function allRows(db: NonNullable<ReturnType<typeof getSupabaseAdmin>>, tab
 }
 
 export default async function AdminPage() {
-  if (!(await verifySession((await cookies()).get("admin_session")?.value))) redirect("/admin/login")
-  const supabase = getSupabaseAdmin()
+  const supabase = await adminDb()
   if (!supabase) {
     return (
       <main className="min-h-screen bg-background text-foreground p-8">

@@ -62,14 +62,16 @@ export async function signSession(username: string): Promise<string> {
   return `${payload}.${b64url(await hmac(payload))}`
 }
 
-export async function verifySession(token: string | undefined): Promise<boolean> {
-  if (!token || !sessionSecret()) return false
+/** Session valide : utilisateur et heure de connexion (en secondes). Sinon null. */
+export async function verifySession(token: string | undefined): Promise<{ user: string; since: number } | null> {
+  if (!token || !sessionSecret()) return null
   const [payload, sig] = token.split(".")
-  if (!payload || !sig || !constEq(sig, b64url(await hmac(payload)))) return false
+  if (!payload || !sig || !constEq(sig, b64url(await hmac(payload)))) return null
   try {
-    const { exp } = JSON.parse(new TextDecoder().decode(b64urlDec(payload)))
-    return typeof exp === "number" && exp > Math.floor(Date.now() / 1000)
+    const { u, exp } = JSON.parse(new TextDecoder().decode(b64urlDec(payload)))
+    if (typeof u !== "string" || typeof exp !== "number" || exp <= Math.floor(Date.now() / 1000)) return null
+    return { user: u, since: exp - SESSION_TTL }
   } catch {
-    return false
+    return null
   }
 }
