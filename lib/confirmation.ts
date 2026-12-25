@@ -84,21 +84,25 @@ async function recentRequests(db: SupabaseClient): Promise<Recent[]> {
   const last = <C extends string>(table: string, columns: C) =>
     db.from(table).select(columns).gte("created_at", since).order("created_at", { ascending: false }).limit(1000)
   const [contacts, hackathons] = await Promise.all([
-    last("contact_submissions", "email,interest,created_at"),
+    last("contact_submissions", "email,interest,created_at").like("interest", "Préinscription · %"),
     last("hackathon_registrations", "email,hackathon,created_at"),
   ])
   const error = contacts.error ?? hackathons.error
   if (error) throw error
+  // Liste tronquée : les limites ne seraient plus fiables.
+  if (contacts.data!.length >= 1000 || hackathons.data!.length >= 1000) throw new Error("trop de demandes en 24 h")
   const stages = getStages(tr("fr"))
   return [
-    ...(contacts.data as unknown as { email: string; interest: string | null; created_at: string }[])
-      .filter((r) => r.interest?.startsWith("Préinscription · "))
-      .map((r) => ({ email: r.email, about: "Préinscription", at: r.created_at })),
-    ...(hackathons.data as unknown as { email: string; hackathon: string; created_at: string }[]).map((r) => ({
+    ...(contacts.data as unknown as { email: string; created_at: string }[]).map((r) => ({
       email: r.email,
-      about: stages.find((s) => stageLabel(s) === r.hackathon)?.id ?? r.hackathon,
+      about: "Préinscription",
       at: r.created_at,
     })),
+    // Une étape inconnue ne donne droit à aucun email : elle ne compte pas.
+    ...(hackathons.data as unknown as { email: string; hackathon: string; created_at: string }[]).flatMap((r) => {
+      const stage = stages.find((s) => stageLabel(s) === r.hackathon)
+      return stage ? [{ email: r.email, about: stage.id, at: r.created_at }] : []
+    }),
   ]
 }
 
