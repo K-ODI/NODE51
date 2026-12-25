@@ -2,14 +2,18 @@ import { NextResponse } from "next/server"
 import { createClient } from "@supabase/supabase-js"
 import { Resend } from "resend"
 import { z } from "zod"
+import { sendConfirmation } from "@/lib/confirmation"
+import { getStages, stageLabel } from "@/lib/hackathons"
+import { tr } from "@/lib/i18n"
 
 const schema = z.object({
   hackathon: z.string().trim().min(1, "Sélectionne une étape").max(120),
   name: z.string().trim().min(1, "Nom requis").max(200),
-  email: z.string().trim().email("Email invalide").max(320),
+  email: z.string().trim().toLowerCase().email("Email invalide").max(320),
   team_name: z.string().trim().max(200).optional().default(""),
   profile: z.string().trim().max(50).optional().default(""),
   message: z.string().trim().max(5000).optional().default(""),
+  lang: z.enum(["fr", "en"]).optional().default("fr"),
 })
 
 export async function POST(req: Request) {
@@ -85,6 +89,19 @@ export async function POST(req: Request) {
     } catch (e) {
       console.error("[hackathon] Resend error:", e)
     }
+  }
+
+  // Confirmation : une par jour au plus pour une même demande, pour ne pas inonder l'adresse d'un tiers.
+  const id = getStages(tr("fr")).find((s) => stageLabel(s) === data.hackathon)?.id
+  const stage = getStages(tr(data.lang)).find((s) => s.id === id)
+  if (stage) {
+    const { count } = await supabase
+      .from("hackathon_registrations")
+      .select("id", { count: "exact", head: true })
+      .eq("email", data.email)
+      .eq("hackathon", data.hackathon)
+      .gte("created_at", new Date(Date.now() - 86_400_000).toISOString())
+    if (count === 1) await sendConfirmation(data.email, { kind: "hackathon", stage }, data.lang)
   }
 
   return NextResponse.json({ ok: true })

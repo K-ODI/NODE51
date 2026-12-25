@@ -11,6 +11,9 @@ export type Stage = {
   themes: string
 }
 
+/** Libellé enregistré en base (avec les étapes en français). */
+export const stageLabel = (s: Stage) => `${s.place} — ${s.date}`
+
 export const getStages = (t: T): Stage[] => {
   const online = t("En ligne", "Online")
   const tbc = t("Nouvelle date à venir", "New date to be announced")

@@ -4,7 +4,7 @@ import { useLang } from "@/lib/use-lang"
 import { useEffect, useState } from "react"
 import { motion, AnimatePresence } from "framer-motion"
 import { FormError } from "@/components/form-error"
-import { getStages } from "@/lib/hackathons"
+import { getStages, stageLabel } from "@/lib/hackathons"
 import { tr } from "@/lib/i18n"
 import { useSubmit } from "@/lib/use-submit"
 
@@ -20,7 +20,7 @@ const PROFILES = [
 // Libellé français enregistré en base, quelle que soit la langue du visiteur.
 const adminLabel = (id: string) => {
   const stage = getStages(tr("fr")).find((s) => s.id === id)
-  return stage ? `${stage.place} — ${stage.date}` : id
+  return stage ? stageLabel(stage) : id
 }
 
 const INPUT =
@@ -32,7 +32,7 @@ interface Props {
 }
 
 export function HackathonModal({ stageId, onClose }: Props) {
-  const { t } = useLang()
+  const { lang, t } = useLang()
   const open = stageId !== null
   const [form, setForm] = useState({ stage: "", name: "", email: "", team_name: "", profile: "", message: "" })
   const { status, setStatus, submit } = useSubmit("/api/hackathon")
@@ -56,7 +56,7 @@ export function HackathonModal({ stageId, onClose }: Props) {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
     const { stage: id, ...rest } = form
-    submit({ ...rest, hackathon: adminLabel(id) })
+    submit({ ...rest, hackathon: adminLabel(id), lang })
   }
 
   return (

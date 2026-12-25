@@ -2,13 +2,15 @@ import { NextResponse } from "next/server"
 import { createClient } from "@supabase/supabase-js"
 import { Resend } from "resend"
 import { z } from "zod"
+import { sendConfirmation } from "@/lib/confirmation"
 
 const contactSchema = z.object({
   name: z.string().trim().min(1, "Nom requis").max(200),
-  email: z.string().trim().email("Email invalide").max(320),
+  email: z.string().trim().toLowerCase().email("Email invalide").max(320),
   company: z.string().trim().max(200).optional().default(""),
   interest: z.string().trim().max(80).optional().default(""),
   message: z.string().trim().max(5000).optional().default(""),
+  lang: z.enum(["fr", "en"]).optional().default("fr"),
 })
 
 export async function POST(req: Request) {
@@ -82,6 +84,17 @@ export async function POST(req: Request) {
       console.error("[contact] Resend error:", e)
       // On ne fait pas échouer la requête : la soumission est sauvegardée.
     }
+  }
+
+  // Confirmation : une par jour au plus pour une même demande, pour ne pas inonder l'adresse d'un tiers.
+  if (data.interest.startsWith("Préinscription · ")) {
+    const { count } = await supabase
+      .from("contact_submissions")
+      .select("id", { count: "exact", head: true })
+      .eq("email", data.email)
+      .like("interest", "Préinscription · %")
+      .gte("created_at", new Date(Date.now() - 86_400_000).toISOString())
+    if (count === 1) await sendConfirmation(data.email, { kind: data.interest.includes(" · Pass ") ? "pass" : "request" }, data.lang)
   }
 
   return NextResponse.json({ ok: true })

@@ -48,6 +48,7 @@ export function RegisterForm() {
       company: f.company,
       interest: ["Préinscription", profile.admin, f.pass && `Pass ${f.pass}`].filter(Boolean).join(" · "),
       message: [`Pays : ${f.country}`, `Langue : ${lang}`, f.message].filter(Boolean).join("\n"),
+      lang,
     })
   }
 
